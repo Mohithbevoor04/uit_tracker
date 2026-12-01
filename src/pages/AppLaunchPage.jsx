@@ -116,19 +116,19 @@ export default function AppLaunchPage() {
 
   // Compute Non-UKI Metrics
   const nonUkiSowEur = nonUkiProjects.reduce((sum, p) => sum + (p.sowValueEur || convertToEur(p.sowValue, p.currency)), 0);
-  const nonUkiCompleted = nonUkiProjects.filter(p => p.status === 'Closed' || p.status === 'Completed').length;
-  const nonUkiInflight = nonUkiProjects.filter(p => p.status !== 'Closed' && p.status !== 'Completed').length;
+  const nonUkiCompleted = nonUkiProjects.filter(p => p.status === 'Closed').length;
+  const nonUkiInflight = nonUkiProjects.filter(p => p.status !== 'Closed').length;
   const nonUkiTotalFte = nonUkiProjects.reduce((sum, p) => sum + (Number(p.totalFte) || 5.0), 0);
-  const nonUkiFteBenefited = nonUkiProjects.reduce((sum, p) => sum + (Number(p.fteBenefited) !== undefined ? Number(p.fteBenefited) : (p.status === 'Closed' ? Number(p.totalFte) || 4.5 : 1.5)), 0);
-  const nonUkiInflightFte = nonUkiProjects.reduce((sum, p) => sum + (Number(p.inflightFte) !== undefined ? Number(p.inflightFte) : (p.status !== 'Closed' ? Number(p.totalFte) || 4.0 : 0)), 0);
+  const nonUkiFteBenefited = nonUkiProjects.reduce((sum, p) => sum + (p.fteBenefited !== undefined ? Number(p.fteBenefited) : (p.status === 'Closed' ? Number(p.totalFte) || 4.5 : 1.5)), 0);
+  const nonUkiInflightFte = nonUkiProjects.reduce((sum, p) => sum + (p.inflightFte !== undefined ? Number(p.inflightFte) : (p.status !== 'Closed' ? Number(p.totalFte) || 4.0 : 0)), 0);
 
   // Compute UKI Metrics
   const ukiSowEur = ukiProjects.reduce((sum, p) => sum + (p.sowValueEur || convertToEur(p.sowValue, p.currency)), 0);
-  const ukiCompleted = ukiProjects.filter(p => p.status === 'Closed' || p.status === 'Completed').length;
-  const ukiInflight = ukiProjects.filter(p => p.status !== 'Closed' && p.status !== 'Completed').length;
+  const ukiCompleted = ukiProjects.filter(p => p.status === 'Closed').length;
+  const ukiInflight = ukiProjects.filter(p => p.status !== 'Closed').length;
   const ukiTotalFte = ukiProjects.reduce((sum, p) => sum + (Number(p.totalFte) || 5.5), 0);
-  const ukiFteBenefited = ukiProjects.reduce((sum, p) => sum + (Number(p.fteBenefited) !== undefined ? Number(p.fteBenefited) : (p.status === 'Closed' ? Number(p.totalFte) || 5.5 : 1.5)), 0);
-  const ukiInflightFte = ukiProjects.reduce((sum, p) => sum + (Number(p.inflightFte) !== undefined ? Number(p.inflightFte) : (p.status !== 'Closed' ? Number(p.totalFte) || 4.0 : 0)), 0);
+  const ukiFteBenefited = ukiProjects.reduce((sum, p) => sum + (p.fteBenefited !== undefined ? Number(p.fteBenefited) : (p.status === 'Closed' ? Number(p.totalFte) || 5.5 : 1.5)), 0);
+  const ukiInflightFte = ukiProjects.reduce((sum, p) => sum + (p.inflightFte !== undefined ? Number(p.inflightFte) : (p.status !== 'Closed' ? Number(p.totalFte) || 4.0 : 0)), 0);
 
   const totalPortfolioSow = ukiSowEur + nonUkiSowEur;
   const totalPortfolioFte = nonUkiTotalFte + ukiTotalFte;
@@ -190,16 +190,13 @@ export default function AppLaunchPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-800">
-                  Non-UKI Delivery Operations
+                  Non-UKI Delivery
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Germany (AXA DE), France (AXA FR), Americas (AXA XL), GBS
+                  AXA Health International, AXA Germany, AXA Switzerland, AXA Partners, Copernic &amp; SHIP
                 </p>
               </div>
             </div>
-            <span className="bg-blue-50 text-[#00008f] border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-full">
-              Code: DAAS-IA-NUKI
-            </span>
           </div>
 
           {/* Non-UKI Metrics Grid (4 Cards) */}
@@ -279,13 +276,10 @@ export default function AppLaunchPage() {
                   UK & Ireland (UKI) Delivery
                 </h3>
                 <p className="text-xs text-slate-500">
-                  AXA UK, Ireland Operations, Commercial & Retail Tech
+                  Health, Commercial, Retail, Finance, Commercial + Retail Transversal
                 </p>
               </div>
             </div>
-            <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
-              Code: DAAS-IA-UKI
-            </span>
           </div>
 
           {/* UKI Metrics Grid (4 Cards) */}

@@ -1,46 +1,62 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ProjectProvider } from './context/ProjectContext';
+import { ProjectProvider, useProject } from './context/ProjectContext';
 import Navbar from './components/Navbar';
 import SubNavTabs from './components/SubNavTabs';
 import ToastNotification from './components/ToastNotification';
 
 // Pages
+import LoginPage from './pages/LoginPage';
 import AppLaunchPage from './pages/AppLaunchPage';
 import ProjectDefinitionPage from './pages/ProjectDefinitionPage';
 import AddNewProjectPage from './pages/AddNewProjectPage';
+import TimesheetPage from './pages/TimesheetPage';
+
+function AppRoutes() {
+  const { currentUser } = useProject();
+
+  if (!currentUser) {
+    return (
+      <>
+        <ToastNotification />
+        <LoginPage />
+      </>
+    );
+  }
+
+  const isDeliveryLead = currentUser.role === 'delivery_lead';
+
+  return (
+    <div className="min-h-screen bg-[#f1f4f9] text-slate-800 flex flex-col font-sans">
+      <Navbar />
+      <ToastNotification />
+
+      <main className="flex-1">
+        {isDeliveryLead ? (
+          <Routes>
+            <Route path="/" element={<AppLaunchPage />} />
+            <Route path="/project-definition" element={<ProjectDefinitionPage />} />
+            <Route path="/add-new-project" element={<AddNewProjectPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/" element={<TimesheetPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        )}
+      </main>
+
+      <SubNavTabs />
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <ProjectProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-[#f1f4f9] text-slate-800 flex flex-col font-sans">
-          {/* Top AXA Header */}
-          <Navbar />
-
-          {/* Interactive Floating Toasts */}
-          <ToastNotification />
-
-          {/* Main Workspace View */}
-          <main className="flex-1">
-            <Routes>
-              {/* Image 5: Project Management App Launch Page */}
-              <Route path="/" element={<AppLaunchPage />} />
-
-              {/* Image 4: Project Search / Definition Directory */}
-              <Route path="/project-definition" element={<ProjectDefinitionPage />} />
-
-              {/* Image 3, 1, 2: Add New Project with General Info, Resource Loading, Costing */}
-              <Route path="/add-new-project" element={<AddNewProjectPage />} />
-
-              {/* Fallback to Home */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-
-          {/* Excel / SharePoint Bottom Sheet Tabs */}
-          <SubNavTabs />
-        </div>
+        <AppRoutes />
       </BrowserRouter>
     </ProjectProvider>
   );

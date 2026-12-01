@@ -30,7 +30,7 @@ export default function ProjectDefinitionPage() {
   
   const [businessUnit, setBusinessUnit] = useState('DAAS-IA');
   const [geo, setGeo] = useState('Non-UKI');
-  const [partner, setPartner] = useState('AXA DE');
+  const [partner, setPartner] = useState('AXA Germany');
   const [status, setStatus] = useState('Closed');
   
   const [projectMatchCriteria, setProjectMatchCriteria] = useState('Begins with');
@@ -108,13 +108,13 @@ export default function ProjectDefinitionPage() {
     if (val === 'non_uki_closed') {
       setBusinessUnit('DAAS-IA');
       setGeo('Non-UKI');
-      setPartner('AXA DE');
+      setPartner('AXA Germany');
       setStatus('Closed');
-    } else if (val === 'all_open') {
+    } else if (val === 'all_inflight') {
       setBusinessUnit('DAAS-IA');
       setGeo('All');
       setPartner('All');
-      setStatus('Open');
+      setStatus('In Flight');
     } else if (val === 'high_value') {
       setBusinessUnit('DAAS-IA');
       setGeo('All');
@@ -201,8 +201,8 @@ export default function ProjectDefinitionPage() {
                 className="w-full bg-white border border-slate-300 rounded-md py-2 px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00008f] focus:border-transparent"
               >
                 <option value="">-- Select from Recent Searches --</option>
-                <option value="non_uki_closed">DAAS-IA | Non-UKI | AXA DE | Closed</option>
-                <option value="all_open">DAAS-IA | All Geos | Open Status</option>
+                <option value="non_uki_closed">DAAS-IA | Non-UKI | AXA Germany | Closed</option>
+                <option value="all_inflight">DAAS-IA | All Geos | In Flight Status</option>
                 <option value="high_value">High Value Portfolio (&gt; €300k)</option>
               </select>
             </div>
@@ -223,7 +223,7 @@ export default function ProjectDefinitionPage() {
               >
                 <option value="">-- Select from Saved Searches --</option>
                 <option value="non_uki_closed">DAAS-IA Non-UKI Delivery Pipeline</option>
-                <option value="all_open">Active Q4 Claims Deployments</option>
+                <option value="all_inflight">Active In Flight Deployments</option>
                 <option value="high_value">Industrial Automation Germany Cohort</option>
               </select>
             </div>
@@ -286,10 +286,8 @@ export default function ProjectDefinitionPage() {
                 className="flex-1 bg-white border border-slate-300 rounded-r sm:rounded-l-none px-3 py-1.5 text-sm text-slate-800 font-medium focus:ring-1 focus:ring-[#00008f] focus:border-[#00008f]"
               >
                 <option value="All">All Statuses</option>
+                <option value="In Flight">In Flight</option>
                 <option value="Closed">Closed</option>
-                <option value="Open">Open</option>
-                <option value="In Progress">In Progress</option>
-                <option value="On Hold">On Hold</option>
               </select>
             </div>
 
@@ -412,8 +410,7 @@ export default function ProjectDefinitionPage() {
                 filteredProjects.map((p) => {
                   let statusBadge = 'bg-slate-100 text-slate-700 border-slate-200';
                   if (p.status === 'Closed') statusBadge = 'bg-rose-50 text-rose-700 border-rose-200';
-                  if (p.status === 'Open') statusBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                  if (p.status === 'In Progress') statusBadge = 'bg-blue-50 text-blue-700 border-blue-200';
+                  if (p.status === 'In Flight') statusBadge = 'bg-blue-50 text-blue-700 border-blue-200';
 
                   return (
                     <tr

@@ -1,10 +1,21 @@
 import React from 'react';
-import { useProject } from '../../context/ProjectContext';
-import { Save, FileCheck, CheckCircle2, Link2, Sparkles, AlertCircle, Calendar, TrendingUp } from 'lucide-react';
+import { useProject, getEntitiesForTribe, isUkiTribe } from '../../context/ProjectContext';
+import { Save, Link2, Sparkles, Calendar, TrendingUp, Activity } from 'lucide-react';
 
 export default function GeneralInfoTab({ onSave }) {
-  const { formData, updateGeneralInfo } = useProject();
+  const { formData, projects, updateGeneralInfo } = useProject();
   const info = formData.generalInfo;
+
+  const entityOptions = getEntitiesForTribe(info.tribeGeo);
+
+  // Continuous sequence preview across both UKI and Non-UKI
+  const maxSeq = projects.reduce((max, p) => {
+    const match = p.projectCode?.match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return Math.max(max, num);
+  }, 0);
+  const nextSeq = String(Math.max(maxSeq, projects.length) + 1).padStart(3, '0');
+  const nextPrefix = isUkiTribe(info.tribeGeo) ? 'DAAS-IA-UKI' : 'DAAS-IA-NUKI';
 
   return (
     <div className="space-y-6">
@@ -26,15 +37,9 @@ export default function GeneralInfoTab({ onSave }) {
               onChange={(e) => updateGeneralInfo('tribeGeo', e.target.value)}
               className="w-full bg-[#e8f0fe] border border-blue-200 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
             >
-              <option value="Non-UKI">Non-UKI (Generates DAAS-IA-NUKI Code)</option>
-              <option value="UKI">UKI (Generates DAAS-IA-UKI Code)</option>
-              <option value="Americas">Americas (AXA XL)</option>
-              <option value="APAC">APAC (Asia-Pacific)</option>
-              <option value="Global">Global Operations</option>
+              <option value="Non-UKI">Non-UKI</option>
+              <option value="UKI">UKI</option>
             </select>
-            <span className="text-[10px] text-slate-400 mt-1 block">
-              Prefix: {info.tribeGeo?.toUpperCase().includes('UKI') && !info.tribeGeo?.toUpperCase().includes('NON') ? 'DAAS-IA-UKI-xxx' : 'DAAS-IA-NUKI-xxx'}
-            </span>
           </div>
 
           <div>
@@ -46,13 +51,11 @@ export default function GeneralInfoTab({ onSave }) {
               onChange={(e) => updateGeneralInfo('entity', e.target.value)}
               className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
             >
-              <option value="AXA Business Services">AXA Business Services</option>
-              <option value="AXA Germany (DE)">AXA Germany (DE)</option>
-              <option value="AXA France (FR)">AXA France (FR)</option>
-              <option value="AXA UK & Ireland">AXA UK & Ireland</option>
-              <option value="AXA XL Global">AXA XL Global</option>
-              <option value="AXA Belgium">AXA Belgium</option>
-              <option value="AXA Spain">AXA Spain</option>
+              {entityOptions.map((ent) => (
+                <option key={ent} value={ent}>
+                  {ent}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -70,26 +73,30 @@ export default function GeneralInfoTab({ onSave }) {
           </div>
         </div>
 
-        {/* Row 2: Description */}
+        {/* Row 2: Description with explicit 200 character limit */}
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Description <span className="text-rose-500">*</span>
+            Description <span className="text-rose-500">*</span>{' '}
+            <span className="text-slate-400 font-normal normal-case">(Character limit: 200 characters max)</span>
           </label>
           <textarea
             rows={3}
+            maxLength={200}
             value={info.description}
             onChange={(e) => updateGeneralInfo('description', e.target.value)}
-            placeholder="Describe project objectives, scope, deliverable milestones, and automation business impact..."
+            placeholder="Describe project objectives, scope, deliverable milestones, and automation business impact (max 200 characters)..."
             className="w-full bg-white border border-slate-300 rounded p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00008f]"
           />
           <div className="flex justify-between items-center text-[11px] text-slate-400 mt-1">
-            <span>Detailed scope will be indexed for cognitive search and audit trails.</span>
-            <span>{info.description.length} characters</span>
+            <span>Maximum 200 characters allowed for project scope summary.</span>
+            <span className={info.description.length >= 200 ? 'text-rose-600 font-bold' : 'font-medium'}>
+              {info.description.length} / 200 characters
+            </span>
           </div>
         </div>
 
-        {/* Row 3: Project Dates (Start & End Date for Timeline) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-slate-100">
+        {/* Row 3: Project Dates (Start & End Date) & Project Status (In Flight / Closed only) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center">
               <Calendar className="w-3.5 h-3.5 mr-1 text-[#00008f]" />
@@ -114,6 +121,21 @@ export default function GeneralInfoTab({ onSave }) {
               onChange={(e) => updateGeneralInfo('endDate', e.target.value)}
               className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center">
+              <Activity className="w-3.5 h-3.5 mr-1 text-[#00008f]" />
+              <span>Project Status <span className="text-rose-500">*</span></span>
+            </label>
+            <select
+              value={info.status === 'Closed' ? 'Closed' : 'In Flight'}
+              onChange={(e) => updateGeneralInfo('status', e.target.value)}
+              className="w-full bg-[#e8f0fe] border border-blue-200 rounded px-3 py-2 text-sm text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-[#00008f]"
+            >
+              <option value="In Flight">In Flight</option>
+              <option value="Closed">Closed</option>
+            </select>
           </div>
         </div>
 
@@ -246,10 +268,10 @@ export default function GeneralInfoTab({ onSave }) {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800">
-                Automatic Project Code & ID Generation
+                Continuous Project Sequence &amp; ID Assignment
               </p>
               <p className="text-xs text-slate-500 font-medium">
-                Saves project with format <strong>{info.tribeGeo?.toUpperCase().includes('UKI') && !info.tribeGeo?.toUpperCase().includes('NON') ? 'DAAS-IA-UKI-xxx' : 'DAAS-IA-NUKI-xxx'}</strong> and notifies stakeholders.
+                Next sequential project code across all regions: <strong className="font-mono text-[#00008f]">{nextPrefix}-{nextSeq}</strong>
               </p>
             </div>
           </div>

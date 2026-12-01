@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useProject } from '../../context/ProjectContext';
-import { Calendar, Clock, CheckCircle2, AlertCircle, Plus, User, Layers } from 'lucide-react';
+import { Calendar, User, CheckCircle2, Ban } from 'lucide-react';
 
 export default function ProjectScheduleTab() {
-  const { formData } = useProject();
-  const schedule = formData.projectSchedule;
+  const { formData, updateSchedulePhase } = useProject();
+  const schedule = formData.projectSchedule || [];
+
+  const applicablePhases = schedule.filter((p) => !p.notRequired);
+  const completedCount = applicablePhases.filter((p) => p.status === 'Completed').length;
 
   return (
     <div className="space-y-6">
@@ -12,83 +15,164 @@ export default function ProjectScheduleTab() {
       <div className="bg-[#6b3074] text-white px-5 py-2.5 rounded font-bold text-sm tracking-wide shadow-sm flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Calendar className="w-4 h-4" />
-          <span>Project Schedule & Delivery Milestones</span>
+          <span>Project Schedule &amp; Delivery Phases (Phase 0 – Phase 7)</span>
         </div>
         <span className="text-xs font-normal text-purple-200">
-          Gantt Trackers, Sprint Deadlines & SteerCo Milestones
+          {completedCount} / {applicablePhases.length} Active Phases Completed
         </span>
       </div>
 
-      <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm space-y-6">
-        <div className="flex justify-between items-center pb-3 border-b border-slate-200">
+      <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-              Delivery Roadmap (5 Planned Phases)
+              Standard 8-Phase Delivery Roadmap
             </h4>
             <p className="text-xs text-slate-500">
-              Phased timeline aligned with AXA Agile delivery standards
+              Manage Start/End Dates, Responsible Person/Team, Status, Gate Approvals, and mark phases Not Required where inapplicable.
             </p>
           </div>
+          <span className="text-xs font-bold text-[#00008f] bg-blue-50 border border-blue-200 px-3 py-1 rounded-full self-start sm:self-auto">
+            {schedule.length} Total Phases
+          </span>
         </div>
 
-        <div className="space-y-4">
-          {schedule.map((item, idx) => {
-            let statusBadge = 'bg-slate-100 text-slate-700 border-slate-200';
-            let barColor = 'bg-slate-300';
-            let pct = 0;
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
+                <th className="py-3 px-4 min-w-[240px]">Phase</th>
+                <th className="py-3 px-3 min-w-[135px]">Start Date</th>
+                <th className="py-3 px-3 min-w-[135px]">End Date</th>
+                <th className="py-3 px-3 min-w-[180px]">Responsible Person / Team</th>
+                <th className="py-3 px-3 min-w-[140px]">Status</th>
+                <th className="py-3 px-3 text-center min-w-[110px]">Approval</th>
+                <th className="py-3 px-3 text-center min-w-[110px]">Not Required</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {schedule.map((item) => {
+                const isNotReq = Boolean(item.notRequired);
 
-            if (item.status === 'Completed') {
-              statusBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-              barColor = 'bg-emerald-600';
-              pct = 100;
-            } else if (item.status === 'In Progress') {
-              statusBadge = 'bg-blue-50 text-blue-800 border-blue-200';
-              barColor = 'bg-[#00008f]';
-              pct = 55;
-            } else {
-              statusBadge = 'bg-amber-50 text-amber-800 border-amber-200';
-              barColor = 'bg-slate-200';
-              pct = 0;
-            }
-
-            return (
-              <div key={item.id} className="border border-slate-200 rounded-lg p-4 hover:border-blue-300 transition-colors bg-slate-50/50">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 h-6 rounded-full bg-purple-100 text-[#6b3074] text-xs font-bold flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <h5 className="text-sm font-bold text-slate-800">{item.phase}</h5>
-                      <span className="text-xs text-slate-500 flex items-center mt-0.5">
-                        <User className="w-3 h-3 mr-1" />
-                        Phase Lead: {item.owner}
+                return (
+                  <tr
+                    key={item.id}
+                    className={`transition-colors ${
+                      isNotReq ? 'bg-slate-100/80 text-slate-400' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <td className="py-3 px-4 font-bold text-slate-800">
+                      <span className={isNotReq ? 'line-through text-slate-400' : 'text-slate-800'}>
+                        {item.phase}
                       </span>
-                    </div>
-                  </div>
+                    </td>
 
-                  <div className="flex items-center space-x-4 text-xs font-medium">
-                    <div className="text-slate-600">
-                      <span className="font-semibold text-slate-800">{item.startDate}</span> to{' '}
-                      <span className="font-semibold text-slate-800">{item.endDate}</span>
-                    </div>
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge}`}>
-                      {item.status}
-                    </span>
-                  </div>
-                </div>
+                    <td className="py-3 px-3">
+                      <input
+                        type="date"
+                        disabled={isNotReq}
+                        value={item.startDate || ''}
+                        onChange={(e) => updateSchedulePhase(item.id, 'startDate', e.target.value)}
+                        className="w-full bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-300 rounded px-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                      />
+                    </td>
 
-                <div className="mt-3">
-                  <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${barColor} transition-all duration-500`}
-                      style={{ width: `${pct}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                    <td className="py-3 px-3">
+                      <input
+                        type="date"
+                        disabled={isNotReq}
+                        value={item.endDate || ''}
+                        onChange={(e) => updateSchedulePhase(item.id, 'endDate', e.target.value)}
+                        className="w-full bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-300 rounded px-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                      />
+                    </td>
+
+                    <td className="py-3 px-3">
+                      <div className="relative">
+                        <User className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          disabled={isNotReq}
+                          value={item.owner || ''}
+                          onChange={(e) => updateSchedulePhase(item.id, 'owner', e.target.value)}
+                          placeholder="Assign person or team"
+                          className="w-full bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-300 rounded pl-7 pr-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                        />
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-3">
+                      {isNotReq ? (
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">
+                          <Ban className="w-3 h-3 mr-1" />
+                          Not Required
+                        </span>
+                      ) : (
+                        <select
+                          value={item.status}
+                          onChange={(e) => updateSchedulePhase(item.id, 'status', e.target.value)}
+                          className={`w-full border rounded px-2 py-1 text-xs font-bold focus:ring-1 focus:ring-[#00008f] ${
+                            item.status === 'Completed'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : item.status === 'In Progress'
+                              ? 'bg-blue-50 text-blue-800 border-blue-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                        >
+                          <option value="Not Started">Not Started</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Completed">Completed</option>
+                          <option value="Blocked">Blocked</option>
+                        </select>
+                      )}
+                    </td>
+
+                    <td className="py-3 px-3 text-center">
+                      {item.approvalApplicable ? (
+                        <label className="inline-flex items-center space-x-1.5 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            disabled={isNotReq}
+                            checked={Boolean(item.approved)}
+                            onChange={(e) => updateSchedulePhase(item.id, 'approved', e.target.checked)}
+                            className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 disabled:opacity-40"
+                          />
+                          <span
+                            className={`text-[11px] font-bold ${
+                              item.approved && !isNotReq ? 'text-emerald-700' : 'text-slate-500'
+                            }`}
+                          >
+                            {item.approved && !isNotReq ? (
+                              <span className="inline-flex items-center">
+                                <CheckCircle2 className="w-3 h-3 mr-0.5" />
+                                Approved
+                              </span>
+                            ) : (
+                              'Approve'
+                            )}
+                          </span>
+                        </label>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 font-medium">N/A</span>
+                      )}
+                    </td>
+
+                    <td className="py-3 px-3 text-center">
+                      <label className="inline-flex items-center space-x-1.5 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={isNotReq}
+                          onChange={(e) => updateSchedulePhase(item.id, 'notRequired', e.target.checked)}
+                          className="w-4 h-4 text-[#6b3074] rounded border-slate-300 focus:ring-[#6b3074]"
+                        />
+                        <span className="text-[11px] font-semibold text-slate-600">N/R</span>
+                      </label>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
