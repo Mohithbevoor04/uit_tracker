@@ -1,171 +1,145 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Briefcase, Clock, ArrowRight, UserCheck, Building2 } from 'lucide-react';
-import { useProject } from '../context/ProjectContext';
+import { ShieldCheck, Lock, Mail, ArrowRight, Building2, AlertCircle, KeyRound } from 'lucide-react';
+import { useProject, MOCK_USERS_DB } from '../context/ProjectContext';
 
 export default function LoginPage() {
-  const { loginAs } = useProject();
-  const [selectedRole, setSelectedRole] = useState('delivery_lead');
-  const [name, setName] = useState('Sophie Keller');
+  const { authenticateUser } = useProject();
   const [email, setEmail] = useState('sophie.keller@axa.com');
-
-  const handleSelectRole = (role) => {
-    setSelectedRole(role);
-    if (role === 'delivery_lead') {
-      setName('Sophie Keller');
-      setEmail('sophie.keller@axa.com');
-    } else {
-      setName('Lucas Muller');
-      setEmail('lucas.muller@axa.com');
-    }
-  };
+  const [password, setPassword] = useState('password123');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    loginAs({
-      role: selectedRole,
-      name: name.trim() || (selectedRole === 'delivery_lead' ? 'Sophie Keller' : 'Lucas Muller'),
-      email: email.trim()
-    });
+    setErrorMsg('');
+    const res = authenticateUser(email, password);
+    if (!res.ok) {
+      setErrorMsg(res.error);
+    }
+  };
+
+  const handleAutofill = (user) => {
+    setEmail(user.email);
+    setPassword(user.password);
+    setErrorMsg('');
   };
 
   return (
     <div className="min-h-screen bg-[#f1f4f9] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl w-full mx-auto">
+      <div className="max-w-md w-full mx-auto">
         {/* Brand Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center space-x-2 bg-[#00008f] text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-4 shadow">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center space-x-2 bg-[#00008f] text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-3 shadow">
             <Building2 className="w-3.5 h-3.5" />
             <span>AXA Global Business Services</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Project Management & Timesheet Portal
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            AXA Delivery &amp; Time Portal
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Select your company role to access the Delivery Governance Hub or Employee Timesheet workspace.
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
+            Sign in with your corporate credentials. Workspace access is assigned automatically from your user profile.
           </p>
         </div>
 
-        {/* Role Selector + Login Card */}
+        {/* Single Unified Login Card */}
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
           <div className="bg-gradient-to-r from-[#6b3074] to-[#00008f] px-6 py-4 text-white flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <ShieldCheck className="w-5 h-5 text-emerald-300" />
-              <span className="font-bold text-sm tracking-wide">Role-Based Workspace Sign In</span>
+              <span className="font-bold text-sm tracking-wide">Corporate Sign In</span>
             </div>
-            <span className="text-xs text-purple-200">SSO Simulation • Production 2.4</span>
+            <span className="text-[11px] text-purple-200">Production 2.4</span>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
-            {/* Two Role Cards */}
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            {errorMsg && (
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-lg px-3.5 py-2.5 text-xs font-medium flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                Choose Your Role
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Corporate Email
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => handleSelectRole('delivery_lead')}
-                  className={`text-left p-5 rounded-xl border-2 transition-all ${
-                    selectedRole === 'delivery_lead'
-                      ? 'border-[#00008f] bg-blue-50/70 ring-2 ring-blue-200'
-                      : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="p-2.5 rounded-lg bg-[#00008f] text-white">
-                      <Briefcase className="w-5 h-5" />
-                    </div>
-                    {selectedRole === 'delivery_lead' && (
-                      <span className="text-[11px] font-bold bg-[#00008f] text-white px-2.5 py-0.5 rounded-full">
-                        Selected
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900">Delivery Lead</h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Access regional portfolio dashboard (UKI & Non-UKI), Project Definitions, Costing, Schedules, Artifacts & Extensions.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectRole('employee')}
-                  className={`text-left p-5 rounded-xl border-2 transition-all ${
-                    selectedRole === 'employee'
-                      ? 'border-[#6b3074] bg-purple-50/70 ring-2 ring-purple-200'
-                      : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="p-2.5 rounded-lg bg-[#6b3074] text-white">
-                      <Clock className="w-5 h-5" />
-                    </div>
-                    {selectedRole === 'employee' && (
-                      <span className="text-[11px] font-bold bg-[#6b3074] text-white px-2.5 py-0.5 rounded-full">
-                        Selected
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900">Company Member (Employee)</h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Open the Employee Timesheet workspace to log daily project hours, task details, work categories, and submit effort logs.
-                  </p>
-                </button>
-              </div>
-            </div>
-
-            {/* Name & Email inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Corporate Email
-                </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
+                  placeholder="name@axa.com"
+                  className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
                   required
                 />
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-              <div className="flex items-center space-x-2 text-xs text-slate-500">
-                <UserCheck className="w-4 h-4 text-emerald-600" />
-                <span>
-                  Signing in as{' '}
-                  <strong className="text-slate-800">
-                    {selectedRole === 'delivery_lead' ? 'Delivery Lead' : 'Employee (Timesheet User)'}
-                  </strong>
-                </span>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
+                  required
+                />
               </div>
-
-              <button
-                type="submit"
-                className={`px-6 py-3 rounded-lg text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 ${
-                  selectedRole === 'delivery_lead'
-                    ? 'bg-[#00008f] hover:bg-[#000070]'
-                    : 'bg-[#6b3074] hover:bg-[#582660]'
-                }`}
-              >
-                <span>Enter Workspace</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
             </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#00008f] hover:bg-[#000070] text-white font-bold py-2.5 px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 text-sm"
+            >
+              <span>Sign In</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </form>
+
+          {/* Mock Database Directory Reference for Demo Testing */}
+          <div className="bg-slate-50 border-t border-slate-200 px-6 py-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center">
+                <KeyRound className="w-3.5 h-3.5 mr-1 text-[#6b3074]" />
+                Directory Accounts (Click to Autofill)
+              </span>
+              <span className="text-[10px] font-mono text-slate-400">Pass: password123</span>
+            </div>
+
+            <div className="space-y-1.5">
+              {MOCK_USERS_DB.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => handleAutofill(u)}
+                  className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-all flex items-center justify-between ${
+                    email.toLowerCase() === u.email.toLowerCase()
+                      ? 'bg-blue-50 border-blue-300 text-[#00008f]'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold">{u.name}</div>
+                    <div className="text-[11px] font-mono text-slate-500">{u.email}</div>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      u.role === 'delivery_lead'
+                        ? 'bg-purple-100 text-[#6b3074] border-purple-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    }`}
+                  >
+                    {u.role === 'delivery_lead' ? 'Admin / Delivery Lead' : `Employee • ${u.roleLabel}`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

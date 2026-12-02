@@ -2,6 +2,50 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ProjectContext = createContext(null);
 
+// Mock Database of Users (1 Admin / Delivery Lead + 3 Employees with assigned projects)
+export const MOCK_USERS_DB = [
+  {
+    id: 'USR-001',
+    name: 'Sophie Keller',
+    email: 'sophie.keller@axa.com',
+    password: 'password123',
+    role: 'delivery_lead',
+    roleLabel: 'Delivery Lead (Admin)',
+    department: 'Delivery Management',
+    assignedProjectCodes: ['ALL']
+  },
+  {
+    id: 'USR-002',
+    name: 'Lucas Muller',
+    email: 'lucas.muller@axa.com',
+    password: 'password123',
+    role: 'employee',
+    roleLabel: 'IA Developer',
+    department: 'Industrial Automation',
+    assignedProjectCodes: ['DAAS-IA-NUKI-002', 'DAAS-IA-UKI-003', 'DAAS-IA-NUKI-004']
+  },
+  {
+    id: 'USR-003',
+    name: 'Ananya Patel',
+    email: 'ananya.patel@axa.com',
+    password: 'password123',
+    role: 'employee',
+    roleLabel: 'AI Engineer',
+    department: 'Cognitive & AI',
+    assignedProjectCodes: ['DAAS-IA-UKI-003', 'DAAS-IA-NUKI-002']
+  },
+  {
+    id: 'USR-004',
+    name: 'Camille Laurent',
+    email: 'camille.laurent@axa.com',
+    password: 'password123',
+    role: 'employee',
+    roleLabel: 'QA & UAT Lead',
+    department: 'Quality Assurance',
+    assignedProjectCodes: ['DAAS-IA-NUKI-004', 'DAAS-IA-NUKI-001']
+  }
+];
+
 // Exchange rates to EUR base
 export const CURRENCY_RATES_TO_EUR = {
   EUR: 1.0,
@@ -32,6 +76,8 @@ export const NON_UKI_ENTITIES = [
   'AXA Partners',
   'Copernic & SHIP'
 ];
+
+export const BUSINESS_OPTIONS = ['CFS', 'IOS', 'Internal'];
 
 export const isUkiTribe = (tribeGeo = '') => {
   const upper = tribeGeo.toUpperCase();
@@ -99,6 +145,7 @@ const INITIAL_PROJECTS = [
     businessUnit: 'DAAS-IA',
     geo: 'Non-UKI',
     partner: 'AXA Germany',
+    business: 'CFS',
     status: 'Closed',
     projectType: 'Staff Aug',
     sowStatus: 'Signed',
@@ -111,6 +158,7 @@ const INITIAL_PROJECTS = [
     endDate: '2026-11-30',
     pm: 'Sophie Keller',
     techLead: 'Rahul Sharma',
+    assignedMembers: ['Sophie Keller', 'Camille Laurent', 'Rahul Sharma'],
     totalFte: 4.5,
     fteBenefited: 4.5,
     inflightFte: 0,
@@ -130,6 +178,7 @@ const INITIAL_PROJECTS = [
     businessUnit: 'DAAS-IA',
     geo: 'Non-UKI',
     partner: 'AXA Switzerland',
+    business: 'IOS',
     status: 'In Flight',
     projectType: 'Time & Material',
     sowStatus: 'Signed',
@@ -142,6 +191,7 @@ const INITIAL_PROJECTS = [
     endDate: '2027-03-31',
     pm: 'Christian Becker',
     techLead: 'Elena Rostova',
+    assignedMembers: ['Lucas Muller', 'Ananya Patel', 'Elena Rostova'],
     totalFte: 6.0,
     fteBenefited: 2.0,
     inflightFte: 4.0,
@@ -161,6 +211,7 @@ const INITIAL_PROJECTS = [
     businessUnit: 'DAAS-IA',
     geo: 'UKI',
     partner: 'Commercial',
+    business: 'CFS',
     status: 'In Flight',
     projectType: 'Fixed Price',
     sowStatus: 'Signed',
@@ -173,6 +224,7 @@ const INITIAL_PROJECTS = [
     endDate: '2027-05-31',
     pm: 'David Chen',
     techLead: 'Ananya Patel',
+    assignedMembers: ['Lucas Muller', 'Ananya Patel', 'David Chen'],
     totalFte: 5.5,
     fteBenefited: 1.5,
     inflightFte: 4.0,
@@ -192,6 +244,7 @@ const INITIAL_PROJECTS = [
     businessUnit: 'DAAS-IA',
     geo: 'Non-UKI',
     partner: 'AXA Partners',
+    business: 'Internal',
     status: 'In Flight',
     projectType: 'Staff Aug',
     sowStatus: 'In Review',
@@ -204,6 +257,7 @@ const INITIAL_PROJECTS = [
     endDate: '2027-04-30',
     pm: 'Sophie Keller',
     techLead: 'Lucas Muller',
+    assignedMembers: ['Lucas Muller', 'Camille Laurent', 'Sophie Keller'],
     totalFte: 3.5,
     fteBenefited: 0.5,
     inflightFte: 3.0,
@@ -223,6 +277,7 @@ const INITIAL_PROJECTS = [
     businessUnit: 'DAAS-IA',
     geo: 'Non-UKI',
     partner: 'Copernic & SHIP',
+    business: 'IOS',
     status: 'Closed',
     projectType: 'Milestone',
     sowStatus: 'Signed',
@@ -235,6 +290,7 @@ const INITIAL_PROJECTS = [
     endDate: '2026-10-31',
     pm: 'Alexander Weber',
     techLead: 'David Chen',
+    assignedMembers: ['Alexander Weber', 'David Chen'],
     totalFte: 5.0,
     fteBenefited: 5.0,
     inflightFte: 0,
@@ -271,10 +327,11 @@ const INITIAL_EXTENSION_RATE_TABLE = [
   { id: 8, role: 'Tester', rateCard: 350, extensionDays: 15, allocationPct: 100 }
 ];
 
+// Schedule Phases: Phase 0 Kickoff & Infra, Phase 1 Design, (Design Approval removed), Build, Integration, UAT, Production Impl, Hypercare, Go Live
 const INITIAL_SCHEDULE_PHASES = [
   {
     id: 0,
-    phase: 'Phase 0 – Infrastructure Setup and Project Kickoff',
+    phase: 'Phase 0 – Project Kickoff and Infrastructure Setup',
     startDate: '2026-12-01',
     endDate: '2026-12-15',
     owner: 'Rahul Sharma / Infra Team',
@@ -287,28 +344,17 @@ const INITIAL_SCHEDULE_PHASES = [
     id: 1,
     phase: 'Phase 1 – Design',
     startDate: '2026-12-16',
-    endDate: '2027-01-10',
+    endDate: '2027-01-15',
     owner: 'Elena Rostova / Architecture',
-    status: 'Completed',
+    status: 'In Progress',
     approvalApplicable: false,
     approved: false,
     notRequired: false
   },
   {
     id: 2,
-    phase: 'Phase 2 – Design Approval',
-    startDate: '2027-01-11',
-    endDate: '2027-01-20',
-    owner: 'ARB / Delivery Lead',
-    status: 'In Progress',
-    approvalApplicable: true,
-    approved: false,
-    notRequired: false
-  },
-  {
-    id: 3,
-    phase: 'Phase 3 – Build and Unit Testing',
-    startDate: '2027-01-21',
+    phase: 'Phase 2 – Build and Unit Testing',
+    startDate: '2027-01-16',
     endDate: '2027-03-05',
     owner: 'Lucas Muller / IA & AI Dev',
     status: 'Not Started',
@@ -317,8 +363,8 @@ const INITIAL_SCHEDULE_PHASES = [
     notRequired: false
   },
   {
-    id: 4,
-    phase: 'Phase 4 – Integration Testing',
+    id: 3,
+    phase: 'Phase 3 – Integration Testing',
     startDate: '2027-03-06',
     endDate: '2027-03-25',
     owner: 'Camille Laurent / QA Team',
@@ -328,10 +374,10 @@ const INITIAL_SCHEDULE_PHASES = [
     notRequired: false
   },
   {
-    id: 5,
-    phase: 'Phase 5 – User Acceptance Testing (UAT)',
+    id: 4,
+    phase: 'Phase 4 – User Acceptance Testing (UAT)',
     startDate: '2027-03-26',
-    endDate: '2027-04-15',
+    endDate: '2027-04-12',
     owner: 'Alexander Weber / Business UAT',
     status: 'Not Started',
     approvalApplicable: true,
@@ -339,10 +385,10 @@ const INITIAL_SCHEDULE_PHASES = [
     notRequired: false
   },
   {
-    id: 6,
-    phase: 'Phase 6 – Production Implementation',
-    startDate: '2027-04-16',
-    endDate: '2027-04-25',
+    id: 5,
+    phase: 'Phase 5 – Production Implementation',
+    startDate: '2027-04-13',
+    endDate: '2027-04-22',
     owner: 'Sophie Keller / Release Ops',
     status: 'Not Started',
     approvalApplicable: true,
@@ -350,11 +396,22 @@ const INITIAL_SCHEDULE_PHASES = [
     notRequired: false
   },
   {
+    id: 6,
+    phase: 'Phase 6 – Hypercare',
+    startDate: '2027-04-23',
+    endDate: '2027-04-28',
+    owner: 'Lucas Muller / Hypercare Support',
+    status: 'Not Started',
+    approvalApplicable: false,
+    approved: false,
+    notRequired: false
+  },
+  {
     id: 7,
     phase: 'Phase 7 – Go Live',
-    startDate: '2027-04-26',
+    startDate: '2027-04-29',
     endDate: '2027-04-30',
-    owner: 'Sophie Keller / Hypercare',
+    owner: 'Sophie Keller / Delivery Lead',
     status: 'Not Started',
     approvalApplicable: true,
     approved: false,
@@ -387,37 +444,48 @@ const INITIAL_MONTHLY_ALLOCATIONS = {
   8: { '2026-12': 12, '2027-01': 12, '2027-02': 12, '2027-03': 12, '2027-04': 12 }  // 60 days
 };
 
-const INITIAL_TIMESHEETS = [
-  {
-    id: 'TS-1001',
-    employeeName: 'Lucas Muller',
-    role: 'IA Developer',
-    projectCode: 'DAAS-IA-NUKI-002',
-    projectName: 'Cognitive Document Processing GBS',
-    workDate: '2026-11-30',
-    hours: 8,
-    category: 'Build & Unit Testing',
-    description: 'Implemented UiPath document extraction workflow and exception handling.',
-    status: 'Submitted'
+// Seeded month-wise timesheet sheets keyed by `${userId}::${YYYY-MM}`
+const INITIAL_MONTHLY_TIMESHEETS = {
+  'USR-002::2026-12': {
+    status: 'Draft',
+    rows: [
+      {
+        id: 'row-1',
+        projectOrActivity: 'DAAS-IA-NUKI-002',
+        billingAction: 'Billable',
+        activity: 'Build & Unit Testing',
+        dailyHours: { '2026-12-01': 5.5, '2026-12-02': 6.0 },
+        notes: 'UiPath dispatcher & performer build'
+      },
+      {
+        id: 'row-2',
+        projectOrActivity: 'Meetings',
+        billingAction: 'Non-Billable',
+        activity: 'Meetings',
+        dailyHours: { '2026-12-01': 2.0 },
+        notes: 'Sprint planning & standup'
+      }
+    ]
   },
-  {
-    id: 'TS-1002',
-    employeeName: 'Lucas Muller',
-    role: 'IA Developer',
-    projectCode: 'DAAS-IA-UKI-003',
-    projectName: 'Fraud Detection AI Pipeline',
-    workDate: '2026-12-01',
-    hours: 6.5,
-    category: 'Integration Testing',
-    description: 'Integrated REST connector with Azure Document Intelligence test endpoint.',
-    status: 'Draft'
+  'USR-003::2026-12': {
+    status: 'Draft',
+    rows: [
+      {
+        id: 'row-1',
+        projectOrActivity: 'DAAS-IA-UKI-003',
+        billingAction: 'Billable',
+        activity: 'Design',
+        dailyHours: { '2026-12-01': 7.0, '2026-12-02': 6.5 },
+        notes: 'Fraud detection feature pipeline'
+      }
+    ]
   }
-];
+};
 
 export function ProjectProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('axa_current_user_v1');
+      const saved = localStorage.getItem('axa_current_user_v2');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -440,12 +508,12 @@ export function ProjectProvider({ children }) {
     }
   });
 
-  const [timesheets, setTimesheets] = useState(() => {
+  const [monthlyTimesheets, setMonthlyTimesheets] = useState(() => {
     try {
-      const saved = localStorage.getItem('axa_timesheets_v1');
-      return saved ? JSON.parse(saved) : INITIAL_TIMESHEETS;
+      const saved = localStorage.getItem('axa_monthly_timesheets_v1');
+      return saved ? JSON.parse(saved) : INITIAL_MONTHLY_TIMESHEETS;
     } catch {
-      return INITIAL_TIMESHEETS;
+      return INITIAL_MONTHLY_TIMESHEETS;
     }
   });
 
@@ -549,13 +617,13 @@ export function ProjectProvider({ children }) {
     }));
   }, [formData.projectCosting.rateTable]);
 
-  // Persist user, projects, and timesheets
+  // Persist user, projects, and monthly timesheets
   useEffect(() => {
     try {
       if (currentUser) {
-        localStorage.setItem('axa_current_user_v1', JSON.stringify(currentUser));
+        localStorage.setItem('axa_current_user_v2', JSON.stringify(currentUser));
       } else {
-        localStorage.removeItem('axa_current_user_v1');
+        localStorage.removeItem('axa_current_user_v2');
       }
     } catch (e) {
       console.error('Failed to persist current user:', e);
@@ -572,11 +640,11 @@ export function ProjectProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('axa_timesheets_v1', JSON.stringify(timesheets));
+      localStorage.setItem('axa_monthly_timesheets_v1', JSON.stringify(monthlyTimesheets));
     } catch (e) {
-      console.error('Failed to save timesheets to localStorage:', e);
+      console.error('Failed to save monthly timesheets:', e);
     }
-  }, [timesheets]);
+  }, [monthlyTimesheets]);
 
   const addToast = (message, type = 'success') => {
     const id = Date.now() + Math.random();
@@ -590,18 +658,20 @@ export function ProjectProvider({ children }) {
     setToasts(prev => prev.filter(t => t.id !== id));
   };
 
-  const loginAs = ({ role, name, email, department }) => {
-    const user = {
-      role, // 'delivery_lead' | 'employee'
-      name: name || (role === 'delivery_lead' ? 'Sophie Keller' : 'Lucas Muller'),
-      email: email || (role === 'delivery_lead' ? 'sophie.keller@axa.com' : 'lucas.muller@axa.com'),
-      department: department || (role === 'delivery_lead' ? 'Delivery Management' : 'Industrial Automation')
-    };
-    setCurrentUser(user);
-    addToast(
-      `Signed in as ${user.name} (${role === 'delivery_lead' ? 'Delivery Lead' : 'Company Member'})`,
-      'success'
+  // Single DB-backed login authentication
+  const authenticateUser = (email, password) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const matched = MOCK_USERS_DB.find(
+      (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
     );
+    if (!matched) {
+      addToast('Invalid corporate email or password.', 'error');
+      return { ok: false, error: 'Invalid corporate email or password.' };
+    }
+    const { password: _pwd, ...safeUser } = matched;
+    setCurrentUser(safeUser);
+    addToast(`Welcome back, ${safeUser.name} (${safeUser.roleLabel})`, 'success');
+    return { ok: true, user: safeUser };
   };
 
   const logout = () => {
@@ -609,38 +679,38 @@ export function ProjectProvider({ children }) {
     addToast('Signed out of AXA Portal.', 'info');
   };
 
-  // Timesheet CRUD actions
-  const addTimesheetEntry = (entry) => {
-    const newEntry = {
-      ...entry,
-      id: `TS-${Date.now().toString().slice(-5)}`,
-      employeeName: entry.employeeName || currentUser?.name || 'Employee',
-      status: entry.status || 'Draft'
-    };
-    setTimesheets(prev => [newEntry, ...prev]);
-    addToast(
-      newEntry.status === 'Submitted'
-        ? `Timesheet entry (${newEntry.hours}h) submitted for ${newEntry.projectCode}.`
-        : `Timesheet draft saved for ${newEntry.projectCode}.`,
-      'success'
-    );
+  // Helper to return projects assigned to a given employee
+  const getAssignedProjectsForUser = (user) => {
+    if (!user) return [];
+    if (user.role === 'delivery_lead') return projects;
+    return projects.filter((p) => {
+      const codeAssigned = (user.assignedProjectCodes || []).includes(p.projectCode);
+      const nameInMembers = (p.assignedMembers || []).some(
+        (m) => m.toLowerCase() === user.name.toLowerCase()
+      );
+      const rl = p.fullDetails?.resourceLoading;
+      const inResourceLoading = rl
+        ? Object.values(rl).some(
+            (val) => typeof val === 'string' && val.toLowerCase() === user.name.toLowerCase()
+          )
+        : false;
+      const isPmOrLead =
+        p.pm?.toLowerCase() === user.name.toLowerCase() ||
+        p.techLead?.toLowerCase() === user.name.toLowerCase();
+      return codeAssigned || nameInMembers || inResourceLoading || isPmOrLead;
+    });
   };
 
-  const submitTimesheetEntry = (id) => {
-    setTimesheets(prev => prev.map(item => (item.id === id ? { ...item, status: 'Submitted' } : item)));
-    addToast(`Timesheet entry ${id} submitted for Delivery Lead review.`, 'success');
-  };
-
-  const submitAllDraftTimesheets = () => {
-    setTimesheets(prev =>
-      prev.map(item => (item.status === 'Draft' ? { ...item, status: 'Submitted' } : item))
-    );
-    addToast('All draft timesheet entries submitted successfully!', 'success');
-  };
-
-  const deleteTimesheetEntry = (id) => {
-    setTimesheets(prev => prev.filter(item => item.id !== id));
-    addToast(`Timesheet entry ${id} deleted.`, 'info');
+  // Save/update a user's month timesheet sheet
+  const saveMonthlyTimesheetSheet = (userId, monthKey, sheetData, notifyMsg) => {
+    const key = `${userId}::${monthKey}`;
+    setMonthlyTimesheets((prev) => ({
+      ...prev,
+      [key]: sheetData
+    }));
+    if (notifyMsg) {
+      addToast(notifyMsg, sheetData.status === 'Submitted' ? 'success' : 'info');
+    }
   };
 
   // Update Month-by-Month Allocation cell
@@ -661,7 +731,6 @@ export function ProjectProvider({ children }) {
   const saveProject = () => {
     const ukiFlag = isUkiTribe(formData.generalInfo.tribeGeo);
 
-    // Continuous numbering across both UKI and Non-UKI so numbers never repeat
     const maxSeq = projects.reduce((max, p) => {
       const match = p.projectCode?.match(/(\d+)$/);
       const num = match ? parseInt(match[1], 10) : 0;
@@ -685,6 +754,25 @@ export function ProjectProvider({ children }) {
     const totalCostEur = convertToEur(totalCostLocal, curr);
     const projectStatus = formData.generalInfo.status === 'Closed' ? 'Closed' : 'In Flight';
 
+    const rl = formData.resourceLoading;
+    const assignedMembers = Array.from(
+      new Set(
+        [
+          rl.projectManager,
+          rl.businessAnalyst,
+          rl.techLead,
+          rl.iaSolutionArchitect,
+          rl.aiSolutionArchitect,
+          rl.iaDeveloper1,
+          rl.iaDeveloper2,
+          rl.aiDataScientist1,
+          rl.aiDataScientist2,
+          rl.tester1,
+          rl.tester2
+        ].filter(Boolean)
+      )
+    );
+
     const newProject = {
       id: projectId,
       projectCode,
@@ -692,6 +780,7 @@ export function ProjectProvider({ children }) {
       businessUnit: 'DAAS-IA',
       geo: formData.generalInfo.tribeGeo,
       partner: formData.generalInfo.entity || (ukiFlag ? 'Health' : 'AXA Health International'),
+      business: formData.generalInfo.business || 'CFS',
       status: projectStatus,
       projectType: formData.generalInfo.projectType,
       sowStatus: formData.generalInfo.sowStatus,
@@ -712,8 +801,9 @@ export function ProjectProvider({ children }) {
       },
       targetFulfillmentPct: 94.0,
       utilizationPct: 88.5,
-      pm: formData.resourceLoading.projectManager || 'Unassigned',
-      techLead: formData.resourceLoading.techLead || 'Unassigned',
+      pm: rl.projectManager || 'Unassigned',
+      techLead: rl.techLead || 'Unassigned',
+      assignedMembers,
       updatedAt: new Date().toISOString().slice(0, 10),
       fullDetails: { ...formData }
     };
@@ -802,7 +892,6 @@ export function ProjectProvider({ children }) {
     }));
   };
 
-  // Schedule Phase Updater
   const updateSchedulePhase = (id, field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -821,7 +910,6 @@ export function ProjectProvider({ children }) {
     }));
   };
 
-  // Project Artifact URL Updater
   const updateArtifactItem = (id, field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -838,7 +926,6 @@ export function ProjectProvider({ children }) {
     }));
   };
 
-  // Extension Rate Card Updaters
   const updateExtensionRateRow = (id, field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -884,14 +971,12 @@ export function ProjectProvider({ children }) {
     <ProjectContext.Provider
       value={{
         currentUser,
-        loginAs,
+        authenticateUser,
         logout,
         projects,
-        timesheets,
-        addTimesheetEntry,
-        submitTimesheetEntry,
-        submitAllDraftTimesheets,
-        deleteTimesheetEntry,
+        monthlyTimesheets,
+        getAssignedProjectsForUser,
+        saveMonthlyTimesheetSheet,
         formData,
         toasts,
         addToast,

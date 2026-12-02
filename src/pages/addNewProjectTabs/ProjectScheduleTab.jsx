@@ -29,7 +29,7 @@ export default function ProjectScheduleTab() {
               Standard 8-Phase Delivery Roadmap
             </h4>
             <p className="text-xs text-slate-500">
-              Manage Start/End Dates, Responsible Person/Team, Status, Gate Approvals, and mark phases Not Required where inapplicable.
+              Kickoff &amp; Infra, Design, Build &amp; Unit Test, Integration, UAT, Production Implementation, Hypercare, and Go Live.
             </p>
           </div>
           <span className="text-xs font-bold text-[#00008f] bg-blue-50 border border-blue-200 px-3 py-1 rounded-full self-start sm:self-auto">

@@ -8,19 +8,18 @@ import {
   PlusCircle,
   FileSpreadsheet,
   Clock,
-  LogOut,
-  ArrowLeftRight
+  LogOut
 } from 'lucide-react';
 import { useProject } from '../context/ProjectContext';
 
 export default function Navbar() {
   const location = useLocation();
-  const { projects, currentUser, loginAs, logout } = useProject();
+  const { projects, currentUser, logout } = useProject();
 
   const isDeliveryLead = currentUser?.role === 'delivery_lead';
 
   const getBreadcrumb = () => {
-    if (!isDeliveryLead) return 'Employee Timesheet';
+    if (!isDeliveryLead) return 'Monthly Timesheet';
     switch (location.pathname) {
       case '/':
         return 'App Launch Page';
@@ -33,47 +32,30 @@ export default function Navbar() {
     }
   };
 
-  const handleQuickSwitch = () => {
-    if (isDeliveryLead) {
-      loginAs({ role: 'employee' });
-    } else {
-      loginAs({ role: 'delivery_lead' });
-    }
-  };
-
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
       {/* Top corporate ribbon */}
       <div className="bg-[#00008f] text-white px-4 py-1.5 text-xs flex flex-wrap justify-between items-center tracking-wide font-medium gap-2">
         <div className="flex items-center space-x-3">
           <span className="font-black bg-white text-[#00008f] px-1.5 py-0.5 rounded text-[10px] tracking-widest">AXA</span>
-          <span className="opacity-90">AXA Global Business Services | Industrial Automation & Cognitive Delivery</span>
+          <span className="opacity-90">AXA Global Business Services | Industrial Automation &amp; Cognitive Delivery</span>
         </div>
         <div className="flex items-center space-x-3 opacity-95">
           <span>
-            Logged in:{' '}
-            <strong>
-              {isDeliveryLead ? `Delivery Lead (${currentUser?.name})` : `Employee (${currentUser?.name})`}
-            </strong>
+            Hello, <strong>{currentUser?.name}</strong>
+          </span>
+          <span className="bg-white/15 px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-bold">
+            {isDeliveryLead ? 'Delivery Lead' : currentUser?.roleLabel || 'Employee'}
           </span>
           <span className="h-3 w-px bg-blue-300 opacity-50"></span>
           <button
             type="button"
-            onClick={handleQuickSwitch}
-            className="inline-flex items-center space-x-1 bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded text-[11px] font-semibold transition-colors"
-            title="Switch between Delivery Lead and Employee role"
-          >
-            <ArrowLeftRight className="w-3 h-3" />
-            <span>Switch to {isDeliveryLead ? 'Employee' : 'Delivery Lead'}</span>
-          </button>
-          <button
-            type="button"
             onClick={logout}
-            className="inline-flex items-center space-x-1 bg-white/10 hover:bg-rose-500/80 px-2 py-0.5 rounded text-[11px] font-semibold transition-colors"
-            title="Sign Out"
+            className="inline-flex items-center space-x-1 bg-white/10 hover:bg-rose-500/80 px-2.5 py-0.5 rounded text-[11px] font-semibold transition-colors"
+            title="Logout"
           >
             <LogOut className="w-3 h-3" />
-            <span>Sign Out</span>
+            <span>Logout</span>
           </button>
         </div>
       </div>
@@ -93,7 +75,7 @@ export default function Navbar() {
                 <p className="text-xs text-slate-500 font-medium">
                   {isDeliveryLead
                     ? 'Portfolio Planning, Costing & Resource Management'
-                    : 'Daily Work Logging & Project Effort Submission'}
+                    : 'Monthly Project Time Tracking (Max 7.5 hrs/day)'}
                 </p>
               </div>
             </Link>
@@ -157,7 +139,7 @@ export default function Navbar() {
             <nav className="flex items-center space-x-2">
               <span className="px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-purple-100 text-[#6b3074] flex items-center space-x-1.5">
                 <Clock className="w-4 h-4" />
-                <span>My Timesheet</span>
+                <span>Timesheets</span>
               </span>
             </nav>
           )}

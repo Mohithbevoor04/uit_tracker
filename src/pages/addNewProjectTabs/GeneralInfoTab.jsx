@@ -1,5 +1,5 @@
 import React from 'react';
-import { useProject, getEntitiesForTribe, isUkiTribe } from '../../context/ProjectContext';
+import { useProject, getEntitiesForTribe, isUkiTribe, BUSINESS_OPTIONS } from '../../context/ProjectContext';
 import { Save, Link2, Sparkles, Calendar, TrendingUp, Activity } from 'lucide-react';
 
 export default function GeneralInfoTab({ onSave }) {
@@ -63,13 +63,17 @@ export default function GeneralInfoTab({ onSave }) {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Business <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              value={info.business}
+            <select
+              value={BUSINESS_OPTIONS.includes(info.business) ? info.business : 'CFS'}
               onChange={(e) => updateGeneralInfo('business', e.target.value)}
-              placeholder="e.g. CFS, GI, Life & Health"
               className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
-            />
+            >
+              {BUSINESS_OPTIONS.map((biz) => (
+                <option key={biz} value={biz}>
+                  {biz}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
