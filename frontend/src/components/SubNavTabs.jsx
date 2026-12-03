@@ -4,7 +4,7 @@ import { FileSpreadsheet, Plus, CheckCircle2, Clock, BarChart3, Users } from 'lu
 import { useProject } from '../context/ProjectContext';
 
 export default function SubNavTabs() {
-  const { currentUser } = useProject();
+  const { currentUser, dbStatus } = useProject();
   const isDeliveryLead = currentUser?.role === 'delivery_lead';
 
   return (
@@ -117,8 +117,8 @@ export default function SubNavTabs() {
         {/* Status bar */}
         <div className="hidden md:flex items-center space-x-4 text-[11px] text-slate-500 py-1">
           <span className="flex items-center">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600 mr-1" />
-            Auto-Sync Ready
+            <CheckCircle2 className={`w-3 h-3 mr-1 ${dbStatus === 'connected' ? 'text-emerald-600' : 'text-amber-500'}`} />
+            {dbStatus === 'connected' ? 'PostgreSQL Connected' : dbStatus === 'connecting' ? 'Connecting DB...' : 'Local Fallback Mode'}
           </span>
           <span>100% Zoom</span>
           <span className="bg-slate-200 px-2 py-0.5 rounded text-[10px]">Office 365 Connected</span>

@@ -1,8 +1,14 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootForward = __dirname.replace(/\\/g, '/');
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    `${rootForward}/index.html`,
+    `${rootForward}/src/**/*.{js,ts,jsx,tsx}`
   ],
   theme: {
     extend: {
@@ -20,7 +26,7 @@ export default {
           accent: '#0275d8'
         }
       }
-    },
+    }
   },
-  plugins: [],
-}
+  plugins: []
+};

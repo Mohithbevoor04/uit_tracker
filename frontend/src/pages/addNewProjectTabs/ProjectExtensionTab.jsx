@@ -9,6 +9,7 @@ import {
   Layers,
   CheckCircle2
 } from 'lucide-react';
+import MemberSelect from '../../components/MemberSelect';
 
 export default function ProjectExtensionTab() {
   const {
@@ -28,6 +29,7 @@ export default function ProjectExtensionTab() {
   const [days, setDays] = useState(ext.extensionDays);
   const [budget, setBudget] = useState(ext.additionalBudget);
   const [targetDate, setTargetDate] = useState(ext.targetEndDate);
+  const [requestedBy, setRequestedBy] = useState(ext.requestedBy || 'Snehal Hande');
 
   const getSymbol = (curr) => {
     switch (curr) {
@@ -92,6 +94,7 @@ export default function ProjectExtensionTab() {
         extensionDays: Number(days),
         additionalBudget: Number(budget),
         targetEndDate: targetDate,
+        requestedBy,
         approvalStatus: 'Submitted - Pending Finance Sign-off'
       }
     }));
@@ -135,7 +138,7 @@ export default function ProjectExtensionTab() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Additional Duration (Days)
@@ -180,6 +183,18 @@ export default function ProjectExtensionTab() {
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
+                className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Requested By (Member)
+              </label>
+              <MemberSelect
+                value={requestedBy}
+                onChange={setRequestedBy}
+                placeholder="-- Select Member --"
                 className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
               />
             </div>
@@ -303,8 +318,9 @@ export default function ProjectExtensionTab() {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
-                <th className="py-3 px-4 w-44">Role / Member</th>
-                <th className="py-3 px-3 w-32">Department</th>
+                <th className="py-3 px-4 w-40">Role</th>
+                <th className="py-3 px-3 w-48">Assigned Member</th>
+                <th className="py-3 px-3 w-28">Department</th>
                 <th className="py-3 px-4 w-32">Rate Card ({symbol}/day)</th>
                 <th className="py-3 px-4 w-32">Additional Days</th>
                 <th className="py-3 px-4 w-32">Allocation %</th>
@@ -332,6 +348,15 @@ export default function ProjectExtensionTab() {
                         value={row.role}
                         onChange={(e) => updateExtensionRateRow(row.id, 'role', e.target.value)}
                         className="w-full bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                      />
+                    </td>
+
+                    <td className="py-2.5 px-3">
+                      <MemberSelect
+                        value={row.member || ''}
+                        onChange={(val) => updateExtensionRateRow(row.id, 'member', val)}
+                        placeholder="-- Select Member --"
+                        className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
                       />
                     </td>
 
@@ -402,7 +427,7 @@ export default function ProjectExtensionTab() {
             </tbody>
             <tfoot>
               <tr className="bg-[#f0fdf4] border-t-2 border-emerald-300 font-extrabold text-xs">
-                <td colSpan="3" className="py-3 px-4 text-slate-800 uppercase tracking-wider">
+                <td colSpan="4" className="py-3 px-4 text-slate-800 uppercase tracking-wider">
                   <span className="inline-flex items-center text-emerald-800">
                     <CheckCircle2 className="w-4 h-4 mr-1.5 text-emerald-600" />
                     Total Extension Member Cost ({extensionMetrics.totalExtDays} member-days)

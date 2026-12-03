@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   Receipt
 } from 'lucide-react';
+import MemberSelect from '../../components/MemberSelect';
 
 export default function ProjectCostingTab() {
   const { 
@@ -392,6 +393,7 @@ export default function ProjectCostingTab() {
             <thead>
               <tr className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
                 <th className="py-3 px-4 w-40">ROLE</th>
+                <th className="py-3 px-3 w-48">Assigned Member</th>
                 <th className="py-3 px-3 w-28">Department</th>
                 <th className="py-3 px-4 w-32">Rate Card ({symbol}/day)</th>
                 <th className="py-3 px-4 w-32">Duration (Days)</th>
@@ -417,6 +419,15 @@ export default function ProjectCostingTab() {
                         value={row.role}
                         onChange={(e) => updateRateTableRow(row.id, 'role', e.target.value)}
                         className="w-full bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                      />
+                    </td>
+
+                    <td className="py-2.5 px-3">
+                      <MemberSelect
+                        value={row.member || ''}
+                        onChange={(val) => updateRateTableRow(row.id, 'member', val)}
+                        placeholder="-- Select Member --"
+                        className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
                       />
                     </td>
 
@@ -486,7 +497,7 @@ export default function ProjectCostingTab() {
             </tbody>
             <tfoot>
               <tr className="bg-[#f0fdf4] border-t-2 border-emerald-300 font-extrabold text-xs">
-                <td colSpan="5" className="py-3 px-4 text-slate-800 uppercase tracking-wider text-right">
+                <td colSpan="6" className="py-3 px-4 text-slate-800 uppercase tracking-wider text-right">
                   Total Talent Pool Cost
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-base text-emerald-800">
@@ -622,6 +633,9 @@ export default function ProjectCostingTab() {
                     <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-semibold text-slate-800">{row.role}</div>
+                        {row.member && (
+                          <div className="text-[11px] font-medium text-[#00008f]">{row.member}</div>
+                        )}
                         <div className="flex items-center space-x-1 mt-0.5">
                           <span className={`inline-block text-[10px] font-bold px-1.5 py-0.2 rounded border ${deptColor}`}>
                             {dept}

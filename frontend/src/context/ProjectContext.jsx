@@ -1,50 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import {
+  TEAM_USERS,
+  INITIAL_PROJECTS_DATA,
+  INITIAL_MONTHLY_TIMESHEETS_DATA
+} from '../data/teamDirectory';
 
 const ProjectContext = createContext(null);
 
-// Mock Database of Users (1 Admin / Delivery Lead + 3 Employees with assigned projects)
-export const MOCK_USERS_DB = [
-  {
-    id: 'USR-001',
-    name: 'Sophie Keller',
-    email: 'sophie.keller@axa.com',
-    password: 'password123',
-    role: 'delivery_lead',
-    roleLabel: 'Delivery Lead (Admin)',
-    department: 'Delivery Management',
-    assignedProjectCodes: ['ALL']
-  },
-  {
-    id: 'USR-002',
-    name: 'Lucas Muller',
-    email: 'lucas.muller@axa.com',
-    password: 'password123',
-    role: 'employee',
-    roleLabel: 'IA Developer',
-    department: 'Industrial Automation',
-    assignedProjectCodes: ['DAAS-IA-NUKI-002', 'DAAS-IA-UKI-003', 'DAAS-IA-NUKI-004']
-  },
-  {
-    id: 'USR-003',
-    name: 'Ananya Patel',
-    email: 'ananya.patel@axa.com',
-    password: 'password123',
-    role: 'employee',
-    roleLabel: 'AI Engineer',
-    department: 'Cognitive & AI',
-    assignedProjectCodes: ['DAAS-IA-UKI-003', 'DAAS-IA-NUKI-002']
-  },
-  {
-    id: 'USR-004',
-    name: 'Camille Laurent',
-    email: 'camille.laurent@axa.com',
-    password: 'password123',
-    role: 'employee',
-    roleLabel: 'QA & UAT Lead',
-    department: 'Quality Assurance',
-    assignedProjectCodes: ['DAAS-IA-NUKI-004', 'DAAS-IA-NUKI-001']
-  }
-];
+export const MOCK_USERS_DB = TEAM_USERS;
 
 // Exchange rates to EUR base
 export const CURRENCY_RATES_TO_EUR = {
@@ -136,195 +99,29 @@ export const formatMonthLabel = (monthKey) => {
   return date.toLocaleString('default', { month: 'short', year: 'numeric' });
 };
 
-// Initial Projects with continuous numbering across UKI & Non-UKI and strict 2 statuses: 'In Flight' | 'Closed'
-const INITIAL_PROJECTS = [
-  {
-    id: 'PRJ-2026-001',
-    projectCode: 'DAAS-IA-NUKI-001',
-    projectName: 'Claims Automation Engine DE',
-    businessUnit: 'DAAS-IA',
-    geo: 'Non-UKI',
-    partner: 'AXA Germany',
-    business: 'CFS',
-    status: 'Closed',
-    projectType: 'Staff Aug',
-    sowStatus: 'Signed',
-    currency: 'EUR',
-    sowValue: 245000,
-    sowValueEur: 245000,
-    totalCost: 218400,
-    totalCostEur: 218400,
-    startDate: '2026-06-01',
-    endDate: '2026-11-30',
-    pm: 'Sophie Keller',
-    techLead: 'Rahul Sharma',
-    assignedMembers: ['Sophie Keller', 'Camille Laurent', 'Rahul Sharma'],
-    totalFte: 4.5,
-    fteBenefited: 4.5,
-    inflightFte: 0,
-    departmentCosts: {
-      cnt: 73500,
-      ai: 56000,
-      ia: 88900
-    },
-    targetFulfillmentPct: 96.5,
-    utilizationPct: 89.2,
-    updatedAt: '2026-11-20'
-  },
-  {
-    id: 'PRJ-2026-002',
-    projectCode: 'DAAS-IA-NUKI-002',
-    projectName: 'Cognitive Document Processing GBS',
-    businessUnit: 'DAAS-IA',
-    geo: 'Non-UKI',
-    partner: 'AXA Switzerland',
-    business: 'IOS',
-    status: 'In Flight',
-    projectType: 'Time & Material',
-    sowStatus: 'Signed',
-    currency: 'EUR',
-    sowValue: 380000,
-    sowValueEur: 380000,
-    totalCost: 310500,
-    totalCostEur: 310500,
-    startDate: '2026-09-01',
-    endDate: '2027-03-31',
-    pm: 'Christian Becker',
-    techLead: 'Elena Rostova',
-    assignedMembers: ['Lucas Muller', 'Ananya Patel', 'Elena Rostova'],
-    totalFte: 6.0,
-    fteBenefited: 2.0,
-    inflightFte: 4.0,
-    departmentCosts: {
-      cnt: 94000,
-      ai: 112500,
-      ia: 104000
-    },
-    targetFulfillmentPct: 92.0,
-    utilizationPct: 86.4,
-    updatedAt: '2026-11-22'
-  },
-  {
-    id: 'PRJ-2026-003',
-    projectCode: 'DAAS-IA-UKI-003',
-    projectName: 'Fraud Detection AI Pipeline',
-    businessUnit: 'DAAS-IA',
-    geo: 'UKI',
-    partner: 'Commercial',
-    business: 'CFS',
-    status: 'In Flight',
-    projectType: 'Fixed Price',
-    sowStatus: 'Signed',
-    currency: 'GBP',
-    sowValue: 420000,
-    sowValueEur: 491400,
-    totalCost: 390000,
-    totalCostEur: 456300,
-    startDate: '2026-11-01',
-    endDate: '2027-05-31',
-    pm: 'David Chen',
-    techLead: 'Ananya Patel',
-    assignedMembers: ['Lucas Muller', 'Ananya Patel', 'David Chen'],
-    totalFte: 5.5,
-    fteBenefited: 1.5,
-    inflightFte: 4.0,
-    departmentCosts: {
-      cnt: 110000 * 1.17,
-      ai: 210000 * 1.17,
-      ia: 70000 * 1.17
-    },
-    targetFulfillmentPct: 95.0,
-    utilizationPct: 91.8,
-    updatedAt: '2026-11-18'
-  },
-  {
-    id: 'PRJ-2026-004',
-    projectCode: 'DAAS-IA-NUKI-004',
-    projectName: 'Underwriting RPA Bot Suite',
-    businessUnit: 'DAAS-IA',
-    geo: 'Non-UKI',
-    partner: 'AXA Partners',
-    business: 'Internal',
-    status: 'In Flight',
-    projectType: 'Staff Aug',
-    sowStatus: 'In Review',
-    currency: 'EUR',
-    sowValue: 195000,
-    sowValueEur: 195000,
-    totalCost: 172000,
-    totalCostEur: 172000,
-    startDate: '2026-12-01',
-    endDate: '2027-04-30',
-    pm: 'Sophie Keller',
-    techLead: 'Lucas Muller',
-    assignedMembers: ['Lucas Muller', 'Camille Laurent', 'Sophie Keller'],
-    totalFte: 3.5,
-    fteBenefited: 0.5,
-    inflightFte: 3.0,
-    departmentCosts: {
-      cnt: 58000,
-      ai: 32000,
-      ia: 82000
-    },
-    targetFulfillmentPct: 88.5,
-    utilizationPct: 84.0,
-    updatedAt: '2026-11-15'
-  },
-  {
-    id: 'PRJ-2026-005',
-    projectCode: 'DAAS-IA-NUKI-005',
-    projectName: 'Bilingual Policy Bot Assistant',
-    businessUnit: 'DAAS-IA',
-    geo: 'Non-UKI',
-    partner: 'Copernic & SHIP',
-    business: 'IOS',
-    status: 'Closed',
-    projectType: 'Milestone',
-    sowStatus: 'Signed',
-    currency: 'USD',
-    sowValue: 510000,
-    sowValueEur: 469200,
-    totalCost: 480000,
-    totalCostEur: 441600,
-    startDate: '2026-04-01',
-    endDate: '2026-10-31',
-    pm: 'Alexander Weber',
-    techLead: 'David Chen',
-    assignedMembers: ['Alexander Weber', 'David Chen'],
-    totalFte: 5.0,
-    fteBenefited: 5.0,
-    inflightFte: 0,
-    departmentCosts: {
-      cnt: 130000 * 0.92,
-      ai: 195000 * 0.92,
-      ia: 115000 * 0.92
-    },
-    targetFulfillmentPct: 98.2,
-    utilizationPct: 93.5,
-    updatedAt: '2026-11-10'
-  }
-];
+// Initial Projects imported from shared teamDirectory.js
+const INITIAL_PROJECTS = INITIAL_PROJECTS_DATA;
 
 const INITIAL_RATE_TABLE = [
-  { id: 1, role: 'Tribe Lead', rateCard: 650, durationDays: 60, allocationPct: 25 },
-  { id: 2, role: 'Project Manager', rateCard: 550, durationDays: 120, allocationPct: 100 },
-  { id: 3, role: 'Business Analyst', rateCard: 450, durationDays: 90, allocationPct: 100 },
-  { id: 4, role: 'IA Solution Architect', rateCard: 600, durationDays: 80, allocationPct: 50 },
-  { id: 5, role: 'IA Developer', rateCard: 400, durationDays: 120, allocationPct: 100 },
-  { id: 6, role: 'AI Engineer', rateCard: 500, durationDays: 100, allocationPct: 100 },
-  { id: 7, role: 'Sr. AI Architect', rateCard: 700, durationDays: 60, allocationPct: 50 },
-  { id: 8, role: 'Tester', rateCard: 350, durationDays: 60, allocationPct: 100 }
+  { id: 1, role: 'Tribe Lead', member: 'Delivery Lead (Admin)', rateCard: 650, durationDays: 60, allocationPct: 25 },
+  { id: 2, role: 'Project Manager', member: 'Snehal Hande', rateCard: 550, durationDays: 120, allocationPct: 100 },
+  { id: 3, role: 'Business Analyst', member: 'Chandan Kalhatti', rateCard: 450, durationDays: 90, allocationPct: 100 },
+  { id: 4, role: 'IA Solution Architect', member: 'Kokeela Kumari', rateCard: 600, durationDays: 80, allocationPct: 50 },
+  { id: 5, role: 'IA Developer', member: 'Amit Bhanudas Sonar', rateCard: 400, durationDays: 120, allocationPct: 100 },
+  { id: 6, role: 'AI Engineer', member: 'Kavya SELVAM', rateCard: 500, durationDays: 100, allocationPct: 100 },
+  { id: 7, role: 'Sr. AI Architect', member: 'Mahalakshmi S', rateCard: 700, durationDays: 60, allocationPct: 50 },
+  { id: 8, role: 'Tester', member: 'Deepak Kumar Sahoo', rateCard: 350, durationDays: 60, allocationPct: 100 }
 ];
 
 const INITIAL_EXTENSION_RATE_TABLE = [
-  { id: 1, role: 'Tribe Lead', rateCard: 650, extensionDays: 10, allocationPct: 25 },
-  { id: 2, role: 'Project Manager', rateCard: 550, extensionDays: 20, allocationPct: 50 },
-  { id: 3, role: 'Business Analyst', rateCard: 450, extensionDays: 15, allocationPct: 100 },
-  { id: 4, role: 'IA Solution Architect', rateCard: 600, extensionDays: 15, allocationPct: 50 },
-  { id: 5, role: 'IA Developer', rateCard: 400, extensionDays: 30, allocationPct: 100 },
-  { id: 6, role: 'AI Engineer', rateCard: 500, extensionDays: 25, allocationPct: 100 },
-  { id: 7, role: 'Sr. AI Architect', rateCard: 700, extensionDays: 10, allocationPct: 50 },
-  { id: 8, role: 'Tester', rateCard: 350, extensionDays: 15, allocationPct: 100 }
+  { id: 1, role: 'Tribe Lead', member: 'Delivery Lead (Admin)', rateCard: 650, extensionDays: 10, allocationPct: 25 },
+  { id: 2, role: 'Project Manager', member: 'Snehal Hande', rateCard: 550, extensionDays: 20, allocationPct: 50 },
+  { id: 3, role: 'Business Analyst', member: 'Chandan Kalhatti', rateCard: 450, extensionDays: 15, allocationPct: 100 },
+  { id: 4, role: 'IA Solution Architect', member: 'Kokeela Kumari', rateCard: 600, extensionDays: 15, allocationPct: 50 },
+  { id: 5, role: 'IA Developer', member: 'Amit Bhanudas Sonar', rateCard: 400, extensionDays: 30, allocationPct: 100 },
+  { id: 6, role: 'AI Engineer', member: 'Kavya SELVAM', rateCard: 500, extensionDays: 25, allocationPct: 100 },
+  { id: 7, role: 'Sr. AI Architect', member: 'Mahalakshmi S', rateCard: 700, extensionDays: 10, allocationPct: 50 },
+  { id: 8, role: 'Tester', member: 'Deepak Kumar Sahoo', rateCard: 350, extensionDays: 15, allocationPct: 100 }
 ];
 
 // Schedule Phases: Phase 0 Kickoff & Infra, Phase 1 Design, (Design Approval removed), Build, Integration, UAT, Production Impl, Hypercare, Go Live
@@ -334,7 +131,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 0 – Project Kickoff and Infrastructure Setup',
     startDate: '2026-12-01',
     endDate: '2026-12-15',
-    owner: 'Rahul Sharma / Infra Team',
+    owner: 'Chandan Kumar',
     status: 'Completed',
     approvalApplicable: false,
     approved: false,
@@ -345,7 +142,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 1 – Design',
     startDate: '2026-12-16',
     endDate: '2027-01-15',
-    owner: 'Elena Rostova / Architecture',
+    owner: 'Kokeela Kumari',
     status: 'In Progress',
     approvalApplicable: false,
     approved: false,
@@ -356,7 +153,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 2 – Build and Unit Testing',
     startDate: '2027-01-16',
     endDate: '2027-03-05',
-    owner: 'Lucas Muller / IA & AI Dev',
+    owner: 'Amit Bhanudas Sonar',
     status: 'Not Started',
     approvalApplicable: false,
     approved: false,
@@ -367,7 +164,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 3 – Integration Testing',
     startDate: '2027-03-06',
     endDate: '2027-03-25',
-    owner: 'Camille Laurent / QA Team',
+    owner: 'Deepak Kumar Sahoo',
     status: 'Not Started',
     approvalApplicable: false,
     approved: false,
@@ -378,7 +175,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 4 – User Acceptance Testing (UAT)',
     startDate: '2027-03-26',
     endDate: '2027-04-12',
-    owner: 'Alexander Weber / Business UAT',
+    owner: 'Chandan Kalhatti',
     status: 'Not Started',
     approvalApplicable: true,
     approved: false,
@@ -389,7 +186,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 5 – Production Implementation',
     startDate: '2027-04-13',
     endDate: '2027-04-22',
-    owner: 'Sophie Keller / Release Ops',
+    owner: 'Snehal Hande',
     status: 'Not Started',
     approvalApplicable: true,
     approved: false,
@@ -400,7 +197,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 6 – Hypercare',
     startDate: '2027-04-23',
     endDate: '2027-04-28',
-    owner: 'Lucas Muller / Hypercare Support',
+    owner: 'Pallavi Vilas Shirodkar',
     status: 'Not Started',
     approvalApplicable: false,
     approved: false,
@@ -411,7 +208,7 @@ const INITIAL_SCHEDULE_PHASES = [
     phase: 'Phase 7 – Go Live',
     startDate: '2027-04-29',
     endDate: '2027-04-30',
-    owner: 'Sophie Keller / Delivery Lead',
+    owner: 'Snehal Hande',
     status: 'Not Started',
     approvalApplicable: true,
     approved: false,
@@ -444,72 +241,8 @@ const INITIAL_MONTHLY_ALLOCATIONS = {
   8: { '2026-12': 12, '2027-01': 12, '2027-02': 12, '2027-03': 12, '2027-04': 12 }  // 60 days
 };
 
-// Seeded month-wise timesheet sheets keyed by `${userId}::${YYYY-MM}`
-const INITIAL_MONTHLY_TIMESHEETS = {
-  'USR-002::2026-12': {
-    status: 'Draft',
-    rows: [
-      {
-        id: 'row-1',
-        projectOrActivity: 'DAAS-IA-NUKI-002',
-        billingAction: 'Billable',
-        activity: 'Build & Unit Testing',
-        dailyHours: { '2026-12-01': 5.5, '2026-12-02': 6.0 },
-        notes: 'UiPath dispatcher & performer build'
-      },
-      {
-        id: 'row-2',
-        projectOrActivity: 'Meetings',
-        billingAction: 'Non-Billable',
-        activity: 'Meetings',
-        dailyHours: { '2026-12-01': 2.0 },
-        notes: 'Sprint planning & standup'
-      }
-    ]
-  },
-  'USR-003::2026-12': {
-    status: 'Submitted',
-    rows: [
-      {
-        id: 'row-1',
-        projectOrActivity: 'DAAS-IA-UKI-003',
-        billingAction: 'Billable',
-        activity: 'Design',
-        dailyHours: { '2026-12-01': 7.0, '2026-12-02': 6.5, '2026-12-03': 7.5, '2026-12-04': 7.0 },
-        notes: 'Fraud detection feature pipeline'
-      },
-      {
-        id: 'row-2',
-        projectOrActivity: 'Training',
-        billingAction: 'Non-Billable',
-        activity: 'Training',
-        dailyHours: { '2026-12-02': 1.0 },
-        notes: 'Vertex AI security training'
-      }
-    ]
-  },
-  'USR-004::2026-12': {
-    status: 'Draft',
-    rows: [
-      {
-        id: 'row-1',
-        projectOrActivity: 'DAAS-IA-NUKI-004',
-        billingAction: 'Billable',
-        activity: 'Integration Testing',
-        dailyHours: { '2026-12-01': 6.0, '2026-12-02': 7.5, '2026-12-03': 5.5 },
-        notes: 'Underwriting bot regression suite'
-      },
-      {
-        id: 'row-2',
-        projectOrActivity: 'Casual Leave',
-        billingAction: 'Non-Billable',
-        activity: 'Casual Leave',
-        dailyHours: { '2026-12-04': 7.5 },
-        notes: 'Approved leave'
-      }
-    ]
-  }
-};
+// Seeded month-wise timesheet sheets imported from teamDirectory.js
+const INITIAL_MONTHLY_TIMESHEETS = INITIAL_MONTHLY_TIMESHEETS_DATA;
 
 export function ProjectProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => {
@@ -546,7 +279,57 @@ export function ProjectProvider({ children }) {
     }
   });
 
+  const [users, setUsers] = useState(MOCK_USERS_DB);
+  const [dbStatus, setDbStatus] = useState('connecting'); // 'connecting' | 'connected' | 'offline'
+
   const [toasts, setToasts] = useState([]);
+
+  // Sync initial data from PostgreSQL backend when available
+  useEffect(() => {
+    let active = true;
+    async function hydrateFromPostgres() {
+      try {
+        const healthRes = await fetch('/api/health');
+        if (!healthRes.ok) throw new Error('API unavailable');
+        const healthJson = await healthRes.json();
+        if (!healthJson.ok) throw new Error('DB unavailable');
+
+        const [usersRes, projRes, tsRes] = await Promise.all([
+          fetch('/api/users'),
+          fetch('/api/projects'),
+          fetch('/api/timesheets')
+        ]);
+
+        if (!active) return;
+
+        if (usersRes.ok) {
+          const uJson = await usersRes.json();
+          if (uJson.ok && Array.isArray(uJson.users) && uJson.users.length > 0) {
+            setUsers(uJson.users);
+          }
+        }
+        if (projRes.ok) {
+          const pJson = await projRes.json();
+          if (pJson.ok && Array.isArray(pJson.projects)) {
+            setProjects(pJson.projects);
+          }
+        }
+        if (tsRes.ok) {
+          const tJson = await tsRes.json();
+          if (tJson.ok && tJson.monthlyTimesheets) {
+            setMonthlyTimesheets(tJson.monthlyTimesheets);
+          }
+        }
+        setDbStatus('connected');
+      } catch {
+        if (active) setDbStatus('offline');
+      }
+    }
+    hydrateFromPostgres();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Form State for "Add New Project"
   const [formData, setFormData] = useState({
@@ -568,22 +351,22 @@ export function ProjectProvider({ children }) {
       inflightFte: 2.2
     },
     resourceLoading: {
-      tribeLead: 'Marc Dupont',
-      projectManager: 'Sophie Keller',
-      businessAnalyst: 'Alexander Weber',
-      techLead: 'Rahul Sharma',
-      iaSolutionArchitect: 'Elena Rostova',
-      aiSolutionArchitect: 'David Chen',
-      iaDeveloper1: 'Lucas Muller',
-      iaDeveloper2: 'Priya Nair',
-      aiDataScientist1: 'Ananya Patel',
-      aiDataScientist2: 'Matteo Rossi',
-      tester1: 'Camille Laurent',
-      tester2: 'Daniel Schmidt',
+      tribeLead: 'Delivery Lead (Admin)',
+      projectManager: 'Snehal Hande',
+      businessAnalyst: 'Chandan Kalhatti',
+      techLead: 'Chandan Kumar',
+      iaSolutionArchitect: 'Kokeela Kumari',
+      aiSolutionArchitect: 'Mahalakshmi S',
+      iaDeveloper1: 'Amit Bhanudas Sonar',
+      iaDeveloper2: 'Devaraj G B',
+      aiDataScientist1: 'Kavya SELVAM',
+      aiDataScientist2: 'Mohith Bevoor',
+      tester1: 'Deepak Kumar Sahoo',
+      tester2: 'Pallavi Vilas Shirodkar',
       psAndC: 'AXA Commercial Operations',
-      transformationLead: 'Olivier Renard',
-      partnerPM: 'Christian Becker',
-      business: 'Claims & Underwriting Tech',
+      transformationLead: 'Sijo Mathews',
+      partnerPM: 'Snehal Hande',
+      business: 'CFS',
       sowSignAuthority: 'VP Global Technology Delivery'
     },
     projectCosting: {
@@ -607,7 +390,7 @@ export function ProjectProvider({ children }) {
       extensionDays: 45,
       additionalBudget: 42000,
       approvalStatus: 'Pending Review',
-      requestedBy: 'Sophie Keller',
+      requestedBy: 'Snehal Hande',
       targetEndDate: '2027-07-15',
       extensionRateTable: INITIAL_EXTENSION_RATE_TABLE
     }
@@ -687,11 +470,35 @@ export function ProjectProvider({ children }) {
     setToasts(prev => prev.filter(t => t.id !== id));
   };
 
-  // Single DB-backed login authentication
-  const authenticateUser = (email, password) => {
-    const normalizedEmail = email.trim().toLowerCase();
+  // Single DB-backed login authentication (PostgreSQL first, local fallback if API offline)
+  const authenticateUser = async (email, password) => {
+    if (dbStatus === 'connected') {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const msg = data.error || 'Invalid corporate email or password.';
+          addToast(msg, 'error');
+          return { ok: false, error: msg };
+        }
+        setCurrentUser(data.user);
+        addToast(`Welcome back, ${data.user.name} (${data.user.roleLabel})`, 'success');
+        return { ok: true, user: data.user };
+      } catch {
+        // Fallback below if connection dropped
+      }
+    }
+
+    const normalizedIdentifier = email.trim().toLowerCase();
     const matched = MOCK_USERS_DB.find(
-      (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
+      (u) =>
+        (u.email.toLowerCase() === normalizedIdentifier ||
+          (u.employeeId && u.employeeId.toLowerCase() === normalizedIdentifier)) &&
+        u.password === password
     );
     if (!matched) {
       addToast('Invalid corporate email or password.', 'error');
@@ -730,13 +537,35 @@ export function ProjectProvider({ children }) {
     });
   };
 
-  // Save/update a user's month timesheet sheet
-  const saveMonthlyTimesheetSheet = (userId, monthKey, sheetData, notifyMsg) => {
+  // Save/update a user's month timesheet sheet (PostgreSQL + local state)
+  const saveMonthlyTimesheetSheet = async (userId, monthKey, sheetData, notifyMsg) => {
     const key = `${userId}::${monthKey}`;
     setMonthlyTimesheets((prev) => ({
       ...prev,
       [key]: sheetData
     }));
+
+    if (dbStatus === 'connected') {
+      try {
+        const res = await fetch(`/api/timesheets/${encodeURIComponent(userId)}/${encodeURIComponent(monthKey)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sheetData)
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          addToast(json.error || 'Failed to save timesheet to PostgreSQL.', 'error');
+          return;
+        }
+        setMonthlyTimesheets((prev) => ({
+          ...prev,
+          [key]: json.sheet
+        }));
+      } catch {
+        // Keep local state if network hiccups
+      }
+    }
+
     if (notifyMsg) {
       addToast(notifyMsg, sheetData.status === 'Submitted' ? 'success' : 'info');
     }
@@ -757,7 +586,7 @@ export function ProjectProvider({ children }) {
   };
 
   // Save new project function with continuous sequence across UKI and Non-UKI
-  const saveProject = () => {
+  const saveProject = async () => {
     const ukiFlag = isUkiTribe(formData.generalInfo.tribeGeo);
 
     const maxSeq = projects.reduce((max, p) => {
@@ -784,6 +613,9 @@ export function ProjectProvider({ children }) {
     const projectStatus = formData.generalInfo.status === 'Closed' ? 'Closed' : 'In Flight';
 
     const rl = formData.resourceLoading;
+    const rateMembers = (formData.projectCosting.rateTable || [])
+      .map((r) => r.member)
+      .filter(Boolean);
     const assignedMembers = Array.from(
       new Set(
         [
@@ -797,7 +629,8 @@ export function ProjectProvider({ children }) {
           rl.aiDataScientist1,
           rl.aiDataScientist2,
           rl.tester1,
-          rl.tester2
+          rl.tester2,
+          ...rateMembers
         ].filter(Boolean)
       )
     );
@@ -836,6 +669,27 @@ export function ProjectProvider({ children }) {
       updatedAt: new Date().toISOString().slice(0, 10),
       fullDetails: { ...formData }
     };
+
+    if (dbStatus === 'connected') {
+      try {
+        const res = await fetch('/api/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newProject)
+        });
+        const json = await res.json();
+        if (res.ok && json.ok && json.project) {
+          setProjects(prev => [json.project, ...prev]);
+          addToast(
+            `Saved to PostgreSQL with code ${json.project.projectCode}! ID: ${json.project.id}.`,
+            'success'
+          );
+          return json.project;
+        }
+      } catch {
+        // Fall through to local update
+      }
+    }
 
     setProjects(prev => [newProject, ...prev]);
 
@@ -905,7 +759,7 @@ export function ProjectProvider({ children }) {
         ...prev.projectCosting,
         rateTable: [
           ...prev.projectCosting.rateTable,
-          { id: newId, role: 'New Role', rateCard: 400, durationDays: 30, allocationPct: 100 }
+          { id: newId, role: 'New Role', member: '', rateCard: 400, durationDays: 30, allocationPct: 100 }
         ]
       }
     }));
@@ -975,7 +829,7 @@ export function ProjectProvider({ children }) {
         ...prev.projectExtension,
         extensionRateTable: [
           ...(prev.projectExtension.extensionRateTable || []),
-          { id: newId, role: 'IA Developer', rateCard: 400, extensionDays: 15, allocationPct: 100 }
+          { id: newId, role: 'IA Developer', member: '', rateCard: 400, extensionDays: 15, allocationPct: 100 }
         ]
       }
     }));
@@ -991,8 +845,15 @@ export function ProjectProvider({ children }) {
     }));
   };
 
-  const deleteProject = (id) => {
+  const deleteProject = async (id) => {
     setProjects(prev => prev.filter(p => p.id !== id));
+    if (dbStatus === 'connected') {
+      try {
+        await fetch(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch {
+        // Ignore offline error
+      }
+    }
     addToast(`Project ${id} has been removed.`, 'info');
   };
 
@@ -1000,6 +861,8 @@ export function ProjectProvider({ children }) {
     <ProjectContext.Provider
       value={{
         currentUser,
+        users,
+        dbStatus,
         authenticateUser,
         logout,
         projects,

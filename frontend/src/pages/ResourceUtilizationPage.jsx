@@ -12,7 +12,8 @@ import {
   ArrowLeft,
   Layers,
   Clock,
-  Briefcase
+  Briefcase,
+  Search
 } from 'lucide-react';
 import {
   useProject,
@@ -57,13 +58,14 @@ function formatMonthTitle(monthKey) {
 }
 
 export default function ResourceUtilizationPage() {
-  const { projects, monthlyTimesheets, formData, getAssignedProjectsForUser } = useProject();
+  const { projects, users, monthlyTimesheets, formData, getAssignedProjectsForUser } = useProject();
   const [selectedMonth, setSelectedMonth] = useState('2026-12');
   const [deptFilter, setDeptFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const employees = useMemo(
-    () => MOCK_USERS_DB.filter((u) => u.role === 'employee'),
-    []
+    () => (users && users.length > 0 ? users : MOCK_USERS_DB).filter((u) => u.role === 'employee'),
+    [users]
   );
 
   const { days: monthDays, weekdays } = useMemo(
@@ -133,11 +135,22 @@ export default function ResourceUtilizationPage() {
   }, [employees, selectedMonth, monthlyTimesheets, monthDays, capacityPerEmployee, getAssignedProjectsForUser]);
 
   const filteredEmployees = useMemo(() => {
-    if (deptFilter === 'All') return employeeStats;
-    return employeeStats.filter((e) => e.department === deptFilter);
-  }, [employeeStats, deptFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return employeeStats.filter((e) => {
+      if (deptFilter !== 'All' && e.roleLabel !== deptFilter && e.department !== deptFilter) {
+        return false;
+      }
+      if (q) {
+        const matchesName = e.name.toLowerCase().includes(q);
+        const matchesId = (e.employeeId || '').toLowerCase().includes(q);
+        const matchesRole = (e.roleLabel || '').toLowerCase().includes(q);
+        if (!matchesName && !matchesId && !matchesRole) return false;
+      }
+      return true;
+    });
+  }, [employeeStats, deptFilter, searchQuery]);
 
-  const departments = ['All', ...Array.from(new Set(employees.map((e) => e.department)))];
+  const roleFilters = ['All', ...Array.from(new Set(employees.map((e) => e.roleLabel)))];
 
   // Overall Team KPIs
   const totalTeamCapacity = filteredEmployees.length * capacityPerEmployee;
@@ -253,14 +266,25 @@ export default function ResourceUtilizationPage() {
               </button>
             </div>
 
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Name or Emp ID..."
+                className="bg-white text-slate-800 text-xs font-medium pl-8 pr-3 py-2 rounded-lg shadow focus:outline-none w-48"
+              />
+            </div>
+
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               className="bg-white text-slate-800 text-xs font-bold px-3 py-2 rounded-lg shadow focus:outline-none"
             >
-              {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d === 'All' ? 'All Departments' : d}
+              {roleFilters.map((r) => (
+                <option key={r} value={r}>
+                  {r === 'All' ? 'All Roles (33)' : r}
                 </option>
               ))}
             </select>
@@ -360,7 +384,7 @@ export default function ResourceUtilizationPage() {
             </div>
           </div>
 
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 space-y-4 max-h-[420px] overflow-y-auto pr-2">
             {filteredEmployees.map((emp) => {
               const billW = capacityPerEmployee > 0 ? Math.min(100, (emp.billableHours / capacityPerEmployee) * 100) : 0;
               const nonBillW =
@@ -371,6 +395,11 @@ export default function ResourceUtilizationPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center space-x-2">
                       <span className="font-bold text-slate-800">{emp.name}</span>
+                      {emp.employeeId && (
+                        <span className="font-mono text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
+                          #{emp.employeeId}
+                        </span>
+                      )}
                       <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">
                         {emp.roleLabel}
                       </span>
@@ -634,6 +663,11 @@ export default function ResourceUtilizationPage() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-sm font-bold text-slate-900">{emp.name}</h4>
+                        {emp.employeeId && (
+                          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded">
+                            ID: {emp.employeeId}
+                          </span>
+                        )}
                         <span className="text-[11px] font-bold bg-purple-50 text-[#6b3074] border border-purple-200 px-2 py-0.5 rounded-full">
                           {emp.roleLabel}
                         </span>

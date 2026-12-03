@@ -1,47 +1,62 @@
-# AXA Project Management App - Frontend
+# AXA Project Management & Timesheet Portal
 
-A React + Vite + Tailwind CSS frontend application for Project Management, Definitions Search, Resource Loading, and Costing.
+Full-stack React + Vite + Tailwind CSS + Express + PostgreSQL application organized into `frontend/`, `backend/`, and `database/`.
 
-## Prerequisites & System Requirements
+## Project Structure
 
-To run this application on any other machine (Windows, macOS, or Linux), you need:
+```text
+├── frontend/                  # React + Vite + Tailwind UI
+│   ├── index.html
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   ├── vite.config.js
+│   ├── vercel.json
+│   ├── public/
+│   └── src/
+├── backend/                   # Express REST API & static serving
+│   ├── index.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── projects.js
+│   │   ├── timesheets.js
+│   │   └── users.js
+│   └── utils/
+│       └── mappers.js
+├── database/                  # PostgreSQL schema, pool & seed initializer
+│   ├── init.js
+│   ├── pool.js
+│   └── schema.sql
+├── .env.example
+├── .env                       # Local DB credentials (gitignored)
+└── package.json
+```
 
-1. **Node.js**: Version **18.x** or higher (v20+ or v22 LTS recommended)
-   - Download from: [nodejs.org](https://nodejs.org/)
-2. **npm**: Version **9.x** or higher (bundled automatically with Node.js)
-3. **Web Browser**: Any modern browser (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari)
+## Quick Start
 
----
-
-## Quick Start on a New Machine
-
-1. **Extract / Copy the project folder** to the new system (do NOT copy `node_modules`).
-2. Open a terminal (PowerShell, Command Prompt, or Bash) inside the project folder:
-   ```bash
-   cd Curre_uti
-   ```
-3. **Install dependencies**:
-   ```bash
+1. **Install dependencies:**
+   ```powershell
    npm install
    ```
-4. **Start the development server**:
-   ```bash
-   npm run dev
+2. **Configure PostgreSQL in `.env`:**
+   ```env
+   PGHOST=localhost
+   PGPORT=5432
+   PGUSER=postgres
+   PGPASSWORD=your_postgres_password
+   PGDATABASE=uit_tracker
+   API_PORT=4000
    ```
-5. Open your browser and navigate to:
+3. **Initialize database tables & seed users/projects:**
+   ```powershell
+   npm run db:init
    ```
-   http://localhost:5173
+4. **Run full stack (Backend on `:4000` + Frontend on `:5173`):**
+   ```powershell
+   npm run dev:full
    ```
-
----
-
-## Production Deployment (No Node.js Required on Server)
-
-If you wish to deploy or host this application on a web server (e.g. Nginx, Apache, IIS, AWS S3, GitHub Pages, Vercel, Netlify):
-
-1. Run the build command:
-   ```bash
+   - Development UI: `http://localhost:5173`
+   - Backend API & built preview: `http://localhost:4000`
+5. **Production build:**
+   ```powershell
    npm run build
    ```
-2. This creates a `dist/` directory with static HTML, CSS, and JS bundles.
-3. Upload or serve the contents of the `dist/` folder with any web server.

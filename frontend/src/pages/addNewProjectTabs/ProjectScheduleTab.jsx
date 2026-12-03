@@ -1,6 +1,17 @@
 import React from 'react';
 import { useProject } from '../../context/ProjectContext';
-import { Calendar, User, CheckCircle2, Ban } from 'lucide-react';
+import { Calendar, CheckCircle2, Ban } from 'lucide-react';
+import MemberSelect from '../../components/MemberSelect';
+
+const TEAM_GROUPS = [
+  'Infra Team',
+  'Architecture Team',
+  'IA & AI Dev Team',
+  'QA Team',
+  'Business UAT',
+  'Release Ops',
+  'Hypercare Support'
+];
 
 export default function ProjectScheduleTab() {
   const { formData, updateSchedulePhase } = useProject();
@@ -44,7 +55,7 @@ export default function ProjectScheduleTab() {
                 <th className="py-3 px-4 min-w-[240px]">Phase</th>
                 <th className="py-3 px-3 min-w-[135px]">Start Date</th>
                 <th className="py-3 px-3 min-w-[135px]">End Date</th>
-                <th className="py-3 px-3 min-w-[180px]">Responsible Person / Team</th>
+                <th className="py-3 px-3 min-w-[210px]">Responsible Person / Team</th>
                 <th className="py-3 px-3 min-w-[140px]">Status</th>
                 <th className="py-3 px-3 text-center min-w-[110px]">Approval</th>
                 <th className="py-3 px-3 text-center min-w-[110px]">Not Required</th>
@@ -88,17 +99,14 @@ export default function ProjectScheduleTab() {
                     </td>
 
                     <td className="py-3 px-3">
-                      <div className="relative">
-                        <User className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          disabled={isNotReq}
-                          value={item.owner || ''}
-                          onChange={(e) => updateSchedulePhase(item.id, 'owner', e.target.value)}
-                          placeholder="Assign person or team"
-                          className="w-full bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-300 rounded pl-7 pr-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
-                        />
-                      </div>
+                      <MemberSelect
+                        disabled={isNotReq}
+                        value={item.owner || ''}
+                        onChange={(val) => updateSchedulePhase(item.id, 'owner', val)}
+                        placeholder="-- Assign Person / Team --"
+                        extraOptions={TEAM_GROUPS}
+                        className="w-full bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-300 rounded px-2 py-1 text-xs font-medium text-slate-800 focus:ring-1 focus:ring-[#00008f]"
+                      />
                     </td>
 
                     <td className="py-3 px-3">

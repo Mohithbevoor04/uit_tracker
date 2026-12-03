@@ -1,14 +1,20 @@
 import React from 'react';
 import { useProject } from '../../context/ProjectContext';
-import { Users, UserCheck, ShieldCheck, Briefcase } from 'lucide-react';
+import { Users, ShieldCheck } from 'lucide-react';
+import MemberSelect from '../../components/MemberSelect';
 
 export default function ResourceLoadingTab() {
   const { formData, updateResourceLoading } = useProject();
   const res = formData.resourceLoading;
 
+  const dropdownClass =
+    'w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f] focus:outline-none';
+  const specDropdownClass =
+    'flex-1 bg-white border border-slate-300 rounded-r sm:rounded-l-none px-3 py-1.5 text-sm text-slate-800 font-medium focus:ring-1 focus:ring-[#00008f] focus:outline-none';
+
   return (
     <div className="space-y-8">
-      {/* SECTION 1: Resource Loading (Purple header from Image 1) */}
+      {/* SECTION 1: Resource Loading */}
       <div>
         <div className="bg-[#6b3074] text-white px-5 py-2.5 rounded font-bold text-sm tracking-wide shadow-sm flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
@@ -16,7 +22,7 @@ export default function ResourceLoadingTab() {
             <span>Resource Loading</span>
           </div>
           <span className="text-xs font-normal text-purple-200">
-            Core Delivery Team Structure (3 Columns)
+            Select Assigned Team Members from Directory
           </span>
         </div>
 
@@ -25,19 +31,18 @@ export default function ResourceLoadingTab() {
             {/* COLUMN 1 */}
             <div className="space-y-4">
               <h4 className="text-xs font-extrabold text-[#00008f] uppercase tracking-wider pb-2 border-b border-slate-200">
-                Management & Analysis
+                Management &amp; Analysis
               </h4>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Tribe Lead
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.tribeLead}
-                  onChange={(e) => updateResourceLoading('tribeLead', e.target.value)}
-                  placeholder="e.g. Marc Dupont"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('tribeLead', val)}
+                  placeholder="-- Select Tribe Lead --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -45,12 +50,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Project Manager
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.projectManager}
-                  onChange={(e) => updateResourceLoading('projectManager', e.target.value)}
-                  placeholder="e.g. Sophie Keller"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('projectManager', val)}
+                  placeholder="-- Select Project Manager --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -58,12 +62,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Business Analyst
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.businessAnalyst}
-                  onChange={(e) => updateResourceLoading('businessAnalyst', e.target.value)}
-                  placeholder="e.g. Alexander Weber"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('businessAnalyst', val)}
+                  placeholder="-- Select Business Analyst --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -71,12 +74,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Tech Lead
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.techLead}
-                  onChange={(e) => updateResourceLoading('techLead', e.target.value)}
-                  placeholder="e.g. Rahul Sharma"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('techLead', val)}
+                  placeholder="-- Select Tech Lead --"
+                  className={dropdownClass}
                 />
               </div>
             </div>
@@ -84,19 +86,18 @@ export default function ResourceLoadingTab() {
             {/* COLUMN 2 */}
             <div className="space-y-4">
               <h4 className="text-xs font-extrabold text-[#00008f] uppercase tracking-wider pb-2 border-b border-slate-200">
-                Architecture & Development
+                Architecture &amp; Development
               </h4>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   IA Solution Architect
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.iaSolutionArchitect}
-                  onChange={(e) => updateResourceLoading('iaSolutionArchitect', e.target.value)}
-                  placeholder="e.g. Elena Rostova"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('iaSolutionArchitect', val)}
+                  placeholder="-- Select IA Solution Architect --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -104,12 +105,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   AI Solution Architect
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.aiSolutionArchitect}
-                  onChange={(e) => updateResourceLoading('aiSolutionArchitect', e.target.value)}
-                  placeholder="e.g. David Chen"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('aiSolutionArchitect', val)}
+                  placeholder="-- Select AI Solution Architect --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -117,12 +117,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   IA Developer 1
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.iaDeveloper1}
-                  onChange={(e) => updateResourceLoading('iaDeveloper1', e.target.value)}
-                  placeholder="e.g. Lucas Muller"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('iaDeveloper1', val)}
+                  placeholder="-- Select IA Developer 1 --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -130,12 +129,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   IA Developer 2
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.iaDeveloper2}
-                  onChange={(e) => updateResourceLoading('iaDeveloper2', e.target.value)}
-                  placeholder="e.g. Priya Nair"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('iaDeveloper2', val)}
+                  placeholder="-- Select IA Developer 2 --"
+                  className={dropdownClass}
                 />
               </div>
             </div>
@@ -143,19 +141,18 @@ export default function ResourceLoadingTab() {
             {/* COLUMN 3 */}
             <div className="space-y-4">
               <h4 className="text-xs font-extrabold text-[#00008f] uppercase tracking-wider pb-2 border-b border-slate-200">
-                Data Science & QA Testing
+                Data Science &amp; QA Testing
               </h4>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   AI Data Scientist 1
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.aiDataScientist1}
-                  onChange={(e) => updateResourceLoading('aiDataScientist1', e.target.value)}
-                  placeholder="e.g. Ananya Patel"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('aiDataScientist1', val)}
+                  placeholder="-- Select AI Data Scientist 1 --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -163,12 +160,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   AI Data Scientist 2
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.aiDataScientist2}
-                  onChange={(e) => updateResourceLoading('aiDataScientist2', e.target.value)}
-                  placeholder="e.g. Matteo Rossi"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('aiDataScientist2', val)}
+                  placeholder="-- Select AI Data Scientist 2 --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -176,12 +172,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Tester 1
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.tester1}
-                  onChange={(e) => updateResourceLoading('tester1', e.target.value)}
-                  placeholder="e.g. Camille Laurent"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('tester1', val)}
+                  placeholder="-- Select Tester 1 --"
+                  className={dropdownClass}
                 />
               </div>
 
@@ -189,12 +184,11 @@ export default function ResourceLoadingTab() {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Tester 2
                 </label>
-                <input
-                  type="text"
+                <MemberSelect
                   value={res.tester2}
-                  onChange={(e) => updateResourceLoading('tester2', e.target.value)}
-                  placeholder="e.g. Daniel Schmidt"
-                  className="w-full bg-[#f8fafc] border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-[#00008f]"
+                  onChange={(val) => updateResourceLoading('tester2', val)}
+                  placeholder="-- Select Tester 2 --"
+                  className={dropdownClass}
                 />
               </div>
             </div>
@@ -202,7 +196,7 @@ export default function ResourceLoadingTab() {
         </div>
       </div>
 
-      {/* SECTION 2: Project Specs (Grey header from Image 1 & 2) */}
+      {/* SECTION 2: Project Specs */}
       <div>
         <div className="bg-[#8b95a5] text-white px-5 py-2.5 rounded font-bold text-sm tracking-wide shadow-sm flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
@@ -210,7 +204,7 @@ export default function ResourceLoadingTab() {
             <span>Project Specs</span>
           </div>
           <span className="text-xs font-normal text-slate-100">
-            Governance, SteerCo & Sign-off Authorities
+            Governance, SteerCo &amp; Sign-off Authorities
           </span>
         </div>
 
@@ -219,7 +213,7 @@ export default function ResourceLoadingTab() {
             {/* PS&C */}
             <div className="flex flex-col sm:flex-row sm:items-center">
               <label className="w-44 text-xs font-bold text-slate-700 bg-blue-100/70 border border-blue-200 px-3 py-2 rounded-l sm:rounded-r-none">
-                PS&C
+                PS&amp;C
               </label>
               <input
                 type="text"
@@ -235,12 +229,11 @@ export default function ResourceLoadingTab() {
               <label className="w-44 text-xs font-bold text-slate-700 bg-blue-100/70 border border-blue-200 px-3 py-2 rounded-l sm:rounded-r-none">
                 Transformation Lead
               </label>
-              <input
-                type="text"
+              <MemberSelect
                 value={res.transformationLead}
-                onChange={(e) => updateResourceLoading('transformationLead', e.target.value)}
-                placeholder="e.g. Olivier Renard"
-                className="flex-1 bg-white border border-slate-300 rounded-r sm:rounded-l-none px-3 py-1.5 text-sm text-slate-800 font-medium focus:ring-1 focus:ring-[#00008f]"
+                onChange={(val) => updateResourceLoading('transformationLead', val)}
+                placeholder="-- Select Transformation Lead --"
+                className={specDropdownClass}
               />
             </div>
 
@@ -249,12 +242,11 @@ export default function ResourceLoadingTab() {
               <label className="w-44 text-xs font-bold text-slate-700 bg-blue-100/70 border border-blue-200 px-3 py-2 rounded-l sm:rounded-r-none">
                 Partner PM
               </label>
-              <input
-                type="text"
+              <MemberSelect
                 value={res.partnerPM}
-                onChange={(e) => updateResourceLoading('partnerPM', e.target.value)}
-                placeholder="e.g. Christian Becker"
-                className="flex-1 bg-white border border-slate-300 rounded-r sm:rounded-l-none px-3 py-1.5 text-sm text-slate-800 font-medium focus:ring-1 focus:ring-[#00008f]"
+                onChange={(val) => updateResourceLoading('partnerPM', val)}
+                placeholder="-- Select Partner PM --"
+                className={specDropdownClass}
               />
             </div>
 
@@ -267,12 +259,12 @@ export default function ResourceLoadingTab() {
                 type="text"
                 value={res.business}
                 onChange={(e) => updateResourceLoading('business', e.target.value)}
-                placeholder="e.g. Claims & Underwriting Tech"
+                placeholder="e.g. CFS, IOS, Internal"
                 className="flex-1 bg-white border border-slate-300 rounded-r sm:rounded-l-none px-3 py-1.5 text-sm text-slate-800 font-medium focus:ring-1 focus:ring-[#00008f]"
               />
             </div>
 
-            {/* SOW Sign Authority (From Image 2 line 50) */}
+            {/* SOW Sign Authority */}
             <div className="flex flex-col sm:flex-row sm:items-center md:col-span-2">
               <label className="w-44 text-xs font-bold text-slate-700 bg-blue-100/70 border border-blue-200 px-3 py-2 rounded-l sm:rounded-r-none">
                 SOW Sign Authority

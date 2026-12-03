@@ -1,31 +1,46 @@
-import React, { useState } from 'react';
-import { ShieldCheck, Lock, Mail, ArrowRight, Building2, AlertCircle, KeyRound } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { ShieldCheck, Lock, Mail, ArrowRight, Building2, AlertCircle, KeyRound, Search } from 'lucide-react';
 import { useProject, MOCK_USERS_DB } from '../context/ProjectContext';
 
 export default function LoginPage() {
-  const { authenticateUser } = useProject();
-  const [email, setEmail] = useState('sophie.keller@axa.com');
+  const { authenticateUser, users } = useProject();
+  const [identifier, setIdentifier] = useState('admin@axa.com');
   const [password, setPassword] = useState('password123');
   const [errorMsg, setErrorMsg] = useState('');
+  const [dirSearch, setDirSearch] = useState('');
 
-  const handleSubmit = (e) => {
+  const directoryUsers = users && users.length > 0 ? users : MOCK_USERS_DB;
+
+  const filteredDirectory = useMemo(() => {
+    const q = dirSearch.trim().toLowerCase();
+    if (!q) return directoryUsers;
+    return directoryUsers.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.employeeId && u.employeeId.toLowerCase().includes(q)) ||
+        u.roleLabel.toLowerCase().includes(q)
+    );
+  }, [directoryUsers, dirSearch]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-    const res = authenticateUser(email, password);
+    const res = await authenticateUser(identifier, password);
     if (!res.ok) {
       setErrorMsg(res.error);
     }
   };
 
   const handleAutofill = (user) => {
-    setEmail(user.email);
-    setPassword(user.password);
+    setIdentifier(user.email);
+    setPassword('password123');
     setErrorMsg('');
   };
 
   return (
-    <div className="min-h-screen bg-[#f1f4f9] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full mx-auto">
+    <div className="min-h-screen bg-[#f1f4f9] flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-lg w-full mx-auto">
         {/* Brand Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center space-x-2 bg-[#00008f] text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-3 shadow">
@@ -36,7 +51,7 @@ export default function LoginPage() {
             AXA Delivery &amp; Time Portal
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
-            Sign in with your corporate credentials. Workspace access is assigned automatically from your user profile.
+            Sign in with your Corporate Email or Employee ID. Workspace access is assigned from your PostgreSQL profile.
           </p>
         </div>
 
@@ -47,7 +62,7 @@ export default function LoginPage() {
               <ShieldCheck className="w-5 h-5 text-emerald-300" />
               <span className="font-bold text-sm tracking-wide">Corporate Sign In</span>
             </div>
-            <span className="text-[11px] text-purple-200">Production 2.4</span>
+            <span className="text-[11px] text-purple-200">{directoryUsers.length} Active Accounts</span>
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -60,15 +75,15 @@ export default function LoginPage() {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Corporate Email
+                Email or Employee ID
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@axa.com"
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="e.g. admin@axa.com or 24089 or X5164"
                   className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#00008f]"
                   required
                 />
@@ -101,40 +116,55 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Mock Database Directory Reference for Demo Testing */}
+          {/* Searchable Directory Quick-Fill (1 Delivery Lead + 33 Team Members) */}
           <div className="bg-slate-50 border-t border-slate-200 px-6 py-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center">
                 <KeyRound className="w-3.5 h-3.5 mr-1 text-[#6b3074]" />
-                Directory Accounts (Click to Autofill)
+                Team Directory ({directoryUsers.length} Accounts)
               </span>
               <span className="text-[10px] font-mono text-slate-400">Pass: password123</span>
             </div>
 
-            <div className="space-y-1.5">
-              {MOCK_USERS_DB.map((u) => (
+            <div className="relative mb-2.5">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={dirSearch}
+                onChange={(e) => setDirSearch(e.target.value)}
+                placeholder="Search by Name, Employee ID (e.g. 24089, X5164), or Role..."
+                className="w-full bg-white border border-slate-200 rounded-md pl-8 pr-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#00008f]"
+              />
+            </div>
+
+            <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+              {filteredDirectory.map((u) => (
                 <button
                   key={u.id}
                   type="button"
                   onClick={() => handleAutofill(u)}
                   className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-all flex items-center justify-between ${
-                    email.toLowerCase() === u.email.toLowerCase()
+                    identifier.toLowerCase() === u.email.toLowerCase() ||
+                    (u.employeeId && identifier.toLowerCase() === u.employeeId.toLowerCase())
                       ? 'bg-blue-50 border-blue-300 text-[#00008f]'
                       : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  <div>
-                    <div className="font-bold">{u.name}</div>
-                    <div className="text-[11px] font-mono text-slate-500">{u.email}</div>
+                  <div className="min-w-0 pr-2">
+                    <div className="font-bold truncate">
+                      {u.name}{' '}
+                      <span className="font-mono text-[10px] text-slate-400">({u.employeeId})</span>
+                    </div>
+                    <div className="text-[11px] font-mono text-slate-500 truncate">{u.email}</div>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex-shrink-0 ${
                       u.role === 'delivery_lead'
                         ? 'bg-purple-100 text-[#6b3074] border-purple-200'
                         : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     }`}
                   >
-                    {u.role === 'delivery_lead' ? 'Admin / Delivery Lead' : `Employee • ${u.roleLabel}`}
+                    {u.role === 'delivery_lead' ? 'Admin / Delivery Lead' : u.roleLabel}
                   </span>
                 </button>
               ))}
