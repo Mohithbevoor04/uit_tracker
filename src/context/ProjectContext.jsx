@@ -468,15 +468,44 @@ const INITIAL_MONTHLY_TIMESHEETS = {
     ]
   },
   'USR-003::2026-12': {
-    status: 'Draft',
+    status: 'Submitted',
     rows: [
       {
         id: 'row-1',
         projectOrActivity: 'DAAS-IA-UKI-003',
         billingAction: 'Billable',
         activity: 'Design',
-        dailyHours: { '2026-12-01': 7.0, '2026-12-02': 6.5 },
+        dailyHours: { '2026-12-01': 7.0, '2026-12-02': 6.5, '2026-12-03': 7.5, '2026-12-04': 7.0 },
         notes: 'Fraud detection feature pipeline'
+      },
+      {
+        id: 'row-2',
+        projectOrActivity: 'Training',
+        billingAction: 'Non-Billable',
+        activity: 'Training',
+        dailyHours: { '2026-12-02': 1.0 },
+        notes: 'Vertex AI security training'
+      }
+    ]
+  },
+  'USR-004::2026-12': {
+    status: 'Draft',
+    rows: [
+      {
+        id: 'row-1',
+        projectOrActivity: 'DAAS-IA-NUKI-004',
+        billingAction: 'Billable',
+        activity: 'Integration Testing',
+        dailyHours: { '2026-12-01': 6.0, '2026-12-02': 7.5, '2026-12-03': 5.5 },
+        notes: 'Underwriting bot regression suite'
+      },
+      {
+        id: 'row-2',
+        projectOrActivity: 'Casual Leave',
+        billingAction: 'Non-Billable',
+        activity: 'Casual Leave',
+        dailyHours: { '2026-12-04': 7.5 },
+        notes: 'Approved leave'
       }
     ]
   }

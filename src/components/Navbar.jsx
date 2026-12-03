@@ -8,7 +8,9 @@ import {
   PlusCircle,
   FileSpreadsheet,
   Clock,
-  LogOut
+  LogOut,
+  BarChart3,
+  Users
 } from 'lucide-react';
 import { useProject } from '../context/ProjectContext';
 
@@ -19,7 +21,9 @@ export default function Navbar() {
   const isDeliveryLead = currentUser?.role === 'delivery_lead';
 
   const getBreadcrumb = () => {
-    if (!isDeliveryLead) return 'Monthly Timesheet';
+    if (!isDeliveryLead) {
+      return location.pathname === '/analytics' ? 'Work Analytics & Graphs' : 'Monthly Timesheet';
+    }
     switch (location.pathname) {
       case '/':
         return 'App Launch Page';
@@ -27,6 +31,8 @@ export default function Navbar() {
         return 'Project Definitions';
       case '/add-new-project':
         return 'Add New Project';
+      case '/resource-utilization':
+        return 'Resource Utilization & Forecast';
       default:
         return 'Project Management';
     }
@@ -75,7 +81,7 @@ export default function Navbar() {
                 <p className="text-xs text-slate-500 font-medium">
                   {isDeliveryLead
                     ? 'Portfolio Planning, Costing & Resource Management'
-                    : 'Monthly Project Time Tracking (Max 7.5 hrs/day)'}
+                    : 'Monthly Project Time Tracking & Work Analytics'}
                 </p>
               </div>
             </Link>
@@ -95,7 +101,7 @@ export default function Navbar() {
 
           {/* Role-specific Navigation links */}
           {isDeliveryLead ? (
-            <nav className="flex items-center space-x-1 sm:space-x-3">
+            <nav className="flex items-center space-x-1 sm:space-x-2">
               <Link
                 to="/"
                 className={`px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 ${
@@ -106,6 +112,19 @@ export default function Navbar() {
               >
                 <Layers className="w-4 h-4" />
                 <span>Launch Page</span>
+              </Link>
+
+              <Link
+                to="/resource-utilization"
+                className={`px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 ${
+                  location.pathname === '/resource-utilization'
+                    ? 'bg-purple-100 text-[#6b3074] font-semibold'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span className="hidden lg:inline">Utilization &amp; Forecast</span>
+                <span className="lg:hidden">Utilization</span>
               </Link>
 
               <Link
@@ -137,10 +156,29 @@ export default function Navbar() {
             </nav>
           ) : (
             <nav className="flex items-center space-x-2">
-              <span className="px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold bg-purple-100 text-[#6b3074] flex items-center space-x-1.5">
+              <Link
+                to="/"
+                className={`px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors flex items-center space-x-1.5 ${
+                  location.pathname === '/'
+                    ? 'bg-blue-100 text-[#00008f]'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
                 <Clock className="w-4 h-4" />
-                <span>Timesheets</span>
-              </span>
+                <span>Timesheet Entry</span>
+              </Link>
+
+              <Link
+                to="/analytics"
+                className={`px-3.5 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors flex items-center space-x-1.5 ${
+                  location.pathname === '/analytics'
+                    ? 'bg-purple-100 text-[#6b3074]'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>Work Analytics (Graphs)</span>
+              </Link>
             </nav>
           )}
         </div>

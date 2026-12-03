@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage';
 import AppLaunchPage from './pages/AppLaunchPage';
 import ProjectDefinitionPage from './pages/ProjectDefinitionPage';
 import AddNewProjectPage from './pages/AddNewProjectPage';
+import ResourceUtilizationPage from './pages/ResourceUtilizationPage';
 import TimesheetPage from './pages/TimesheetPage';
 
 function AppRoutes() {
@@ -37,11 +38,13 @@ function AppRoutes() {
             <Route path="/" element={<AppLaunchPage />} />
             <Route path="/project-definition" element={<ProjectDefinitionPage />} />
             <Route path="/add-new-project" element={<AddNewProjectPage />} />
+            <Route path="/resource-utilization" element={<ResourceUtilizationPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
           <Routes>
-            <Route path="/" element={<TimesheetPage />} />
+            <Route path="/" element={<TimesheetPage initialTab="grid" />} />
+            <Route path="/analytics" element={<TimesheetPage initialTab="analytics" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         )}

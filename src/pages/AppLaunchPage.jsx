@@ -61,11 +61,11 @@ export default function AppLaunchPage() {
     {
       id: 'resource-utilization-forecast',
       title: 'Resource Utilization & Forecast',
-      subtitle: 'Team allocation %, bench analysis, and forward 90-day demand',
+      subtitle: 'Employee pictorial utilization, daily heatmaps & forward demand forecast',
       icon: Users,
       color: 'bg-purple-50 text-[#6b3074] border-purple-200 group-hover:border-purple-400',
-      badge: '88.4% Target Met',
-      primaryAction: () => setActiveModal('resource')
+      badge: 'Live Analytics',
+      primaryAction: () => navigate('/resource-utilization')
     },
     {
       id: 'utilization-migration-reports',

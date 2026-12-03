@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,9 +11,12 @@ import {
   CheckCircle2,
   Briefcase,
   Clock,
-  Calendar
+  Calendar,
+  BarChart3,
+  Table2
 } from 'lucide-react';
 import { useProject } from '../context/ProjectContext';
+import EmployeeAnalyticsView from '../components/EmployeeAnalyticsView';
 
 const MAX_DAILY_HOURS = 7.5;
 
@@ -71,7 +75,8 @@ function formatMonthTitle(monthKey) {
   return dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-export default function TimesheetPage() {
+export default function TimesheetPage({ initialTab = 'grid' }) {
+  const navigate = useNavigate();
   const {
     currentUser,
     monthlyTimesheets,
@@ -81,6 +86,11 @@ export default function TimesheetPage() {
   } = useProject();
 
   const [selectedMonth, setSelectedMonth] = useState('2026-12');
+  const [activeTab, setActiveTab] = useState(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   const assignedProjects = useMemo(
     () => getAssignedProjectsForUser(currentUser),
@@ -313,6 +323,54 @@ export default function TimesheetPage() {
           </button>
         </div>
       </div>
+
+      {/* Employee Tab Switcher: Timesheet Grid vs Work Analytics (Graphs) */}
+      <div className="flex items-center space-x-2 border-b border-slate-200 pb-0">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('grid');
+            navigate('/');
+          }}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors flex items-center space-x-2 ${
+            activeTab === 'grid'
+              ? 'border-[#00008f] text-[#00008f] bg-white rounded-t-lg'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Table2 className="w-4 h-4" />
+          <span>Timesheet Entry Grid</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('analytics');
+            navigate('/analytics');
+          }}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors flex items-center space-x-2 ${
+            activeTab === 'analytics'
+              ? 'border-[#6b3074] text-[#6b3074] bg-white rounded-t-lg'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          <span>Work Analytics &amp; Graphs</span>
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <EmployeeAnalyticsView
+          selectedMonthTitle={formatMonthTitle(selectedMonth)}
+          monthDays={monthDays}
+          rows={rows}
+          dailyTotals={dailyTotals}
+          rowTotals={rowTotals}
+          assignedProjects={assignedProjects}
+          sheetStatus={sheetStatus}
+        />
+      ) : (
+        <>
 
       {/* Assigned Projects Strip + Month KPIs */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -681,6 +739,8 @@ export default function TimesheetPage() {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

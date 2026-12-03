@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FileSpreadsheet, Plus, CheckCircle2, Clock } from 'lucide-react';
+import { FileSpreadsheet, Plus, CheckCircle2, Clock, BarChart3, Users } from 'lucide-react';
 import { useProject } from '../context/ProjectContext';
 
 export default function SubNavTabs() {
@@ -29,6 +29,20 @@ export default function SubNavTabs() {
               }
             >
               <span>App Launch page</span>
+            </NavLink>
+
+            <NavLink
+              to="/resource-utilization"
+              className={({ isActive }) =>
+                `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${
+                  isActive
+                    ? 'bg-white text-[#6b3074] font-bold border-slate-300 border-b-white shadow-sm -mb-[2px]'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-transparent'
+                }`
+              }
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Resource Utilization &amp; Forecast</span>
             </NavLink>
 
             <NavLink
@@ -71,9 +85,32 @@ export default function SubNavTabs() {
               <Clock className="w-3.5 h-3.5 mr-1" />
               <span className="text-[11px] font-semibold tracking-wider uppercase">Timesheet:</span>
             </div>
-            <div className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border bg-white text-[#6b3074] font-bold border-slate-300 border-b-white shadow-sm -mb-[2px] text-xs">
-              <span>My Work Logs</span>
-            </div>
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${
+                  isActive
+                    ? 'bg-white text-[#00008f] font-bold border-slate-300 border-b-white shadow-sm -mb-[2px]'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-transparent'
+                }`
+              }
+            >
+              <span>Timesheet Entry</span>
+            </NavLink>
+            <NavLink
+              to="/analytics"
+              className={({ isActive }) =>
+                `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${
+                  isActive
+                    ? 'bg-white text-[#6b3074] font-bold border-slate-300 border-b-white shadow-sm -mb-[2px]'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-transparent'
+                }`
+              }
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Work Analytics (Graphs)</span>
+            </NavLink>
           </div>
         )}
 
