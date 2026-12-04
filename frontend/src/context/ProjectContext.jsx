@@ -290,7 +290,10 @@ export function ProjectProvider({ children }) {
     async function hydrateFromPostgres() {
       try {
         const healthRes = await fetch('/api/health');
-        if (!healthRes.ok) throw new Error('API unavailable');
+        const contentType = healthRes.headers.get('content-type') || '';
+        if (!healthRes.ok || !contentType.includes('application/json')) {
+          throw new Error('API unavailable');
+        }
         const healthJson = await healthRes.json();
         if (!healthJson.ok) throw new Error('DB unavailable');
 
