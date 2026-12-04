@@ -46,6 +46,20 @@ export default function SubNavTabs() {
             </NavLink>
 
             <NavLink
+              to="/timesheet"
+              className={({ isActive }) =>
+                `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${
+                  isActive
+                    ? 'bg-white text-[#00008f] font-bold border-slate-300 border-b-white shadow-sm -mb-[2px]'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-transparent'
+                }`
+              }
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Timesheet</span>
+            </NavLink>
+
+            <NavLink
               to="/project-definition"
               className={({ isActive }) =>
                 `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${

@@ -33,6 +33,10 @@ export default function Navbar() {
         return 'Add New Project';
       case '/resource-utilization':
         return 'Resource Utilization & Forecast';
+      case '/timesheet':
+        return 'Admin Timesheet';
+      case '/timesheet/analytics':
+        return 'Timesheet Analytics';
       default:
         return 'Project Management';
     }
@@ -125,6 +129,18 @@ export default function Navbar() {
                 <Users className="w-4 h-4" />
                 <span className="hidden lg:inline">Utilization &amp; Forecast</span>
                 <span className="lg:hidden">Utilization</span>
+              </Link>
+
+              <Link
+                to="/timesheet"
+                className={`px-3 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 ${
+                  location.pathname.startsWith('/timesheet')
+                    ? 'bg-blue-100 text-[#00008f] font-semibold'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+                <span>Timesheet</span>
               </Link>
 
               <Link

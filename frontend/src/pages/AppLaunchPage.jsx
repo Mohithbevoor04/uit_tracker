@@ -41,13 +41,13 @@ export default function AppLaunchPage() {
       isPrimary: true
     },
     {
-      id: 'budgeting',
-      title: 'Budgeting',
-      subtitle: 'Capex, Opex and SOW budget allocation against actual run-rate',
-      icon: DollarSign,
+      id: 'admin-timesheet',
+      title: 'Timesheet',
+      subtitle: 'Fill your monthly project work hours & view personal effort analytics',
+      icon: Clock,
       color: 'bg-blue-50 text-blue-700 border-blue-200 group-hover:border-blue-400',
-      badge: 'FY2026 Q4 Open',
-      primaryAction: () => setActiveModal('budgeting')
+      badge: 'Max 7.5h/day',
+      primaryAction: () => navigate('/timesheet')
     },
     {
       id: 'accrual-reports',

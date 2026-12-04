@@ -39,6 +39,8 @@ function AppRoutes() {
             <Route path="/project-definition" element={<ProjectDefinitionPage />} />
             <Route path="/add-new-project" element={<AddNewProjectPage />} />
             <Route path="/resource-utilization" element={<ResourceUtilizationPage />} />
+            <Route path="/timesheet" element={<TimesheetPage initialTab="grid" basePath="/timesheet" />} />
+            <Route path="/timesheet/analytics" element={<TimesheetPage initialTab="analytics" basePath="/timesheet" />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (

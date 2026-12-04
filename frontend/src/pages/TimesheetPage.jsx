@@ -75,7 +75,7 @@ function formatMonthTitle(monthKey) {
   return dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-export default function TimesheetPage({ initialTab = 'grid' }) {
+export default function TimesheetPage({ initialTab = 'grid', basePath = '' }) {
   const navigate = useNavigate();
   const {
     currentUser,
@@ -330,7 +330,7 @@ export default function TimesheetPage({ initialTab = 'grid' }) {
           type="button"
           onClick={() => {
             setActiveTab('grid');
-            navigate('/');
+            navigate(basePath || '/');
           }}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors flex items-center space-x-2 ${
             activeTab === 'grid'
@@ -346,7 +346,7 @@ export default function TimesheetPage({ initialTab = 'grid' }) {
           type="button"
           onClick={() => {
             setActiveTab('analytics');
-            navigate('/analytics');
+            navigate(`${basePath}/analytics`);
           }}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors flex items-center space-x-2 ${
             activeTab === 'analytics'
