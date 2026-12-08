@@ -37,6 +37,8 @@ export default function Navbar() {
         return 'Admin Timesheet';
       case '/timesheet/analytics':
         return 'Timesheet Analytics';
+      case '/xcom-report':
+        return 'XCOM Report';
       default:
         return 'Project Management';
     }

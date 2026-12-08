@@ -77,13 +77,13 @@ export default function AppLaunchPage() {
       primaryAction: () => setActiveModal('migration')
     },
     {
-      id: 'generate-project-wsr',
-      title: 'Generate Project WSR',
-      subtitle: 'Export automated Weekly Status Reports for AXA SteerCo',
+      id: 'xcom-report',
+      title: 'XCOM Report',
+      subtitle: 'Ex-Com Industrial Automation monthly delivery status & RAG position',
       icon: FileCheck2,
       color: 'bg-teal-50 text-teal-700 border-teal-200 group-hover:border-teal-400',
-      badge: 'Week 47 Ready',
-      primaryAction: () => setActiveModal('wsr')
+      badge: 'Monthly Ex-Com',
+      primaryAction: () => navigate('/xcom-report')
     },
     {
       id: 'new-opportunity',

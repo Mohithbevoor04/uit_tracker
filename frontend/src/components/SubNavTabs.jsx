@@ -73,6 +73,19 @@ export default function SubNavTabs() {
             </NavLink>
 
             <NavLink
+              to="/xcom-report"
+              className={({ isActive }) =>
+                `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${
+                  isActive
+                    ? 'bg-white text-teal-800 font-bold border-slate-300 border-b-white shadow-sm -mb-[2px]'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-transparent'
+                }`
+              }
+            >
+              <span>XCOM Report</span>
+            </NavLink>
+
+            <NavLink
               to="/add-new-project"
               className={({ isActive }) =>
                 `flex items-center space-x-1.5 px-3.5 py-1.5 rounded-t border transition-all text-xs ${

@@ -531,11 +531,11 @@ export default function ResourceUtilizationPage() {
                 IA
               </span>
               <span className="inline-flex items-center">
-                <span className="w-3 h-3 rounded bg-emerald-600 mr-1" />
+                <span className="w-3 h-3 rounded bg-[#2563eb] mr-1" />
                 CNT
               </span>
               <span className="inline-flex items-center">
-                <span className="w-3 h-3 rounded bg-[#6b3074] mr-1" />
+                <span className="w-3 h-3 rounded bg-[#60a5fa] mr-1" />
                 AI
               </span>
             </div>
@@ -570,8 +570,8 @@ export default function ResourceUtilizationPage() {
                 return (
                   <g key={fm.monthKey}>
                     <rect x={x} y={iaY} width={barW} height={iaH} fill="#00008f" />
-                    <rect x={x} y={cntY} width={barW} height={cntH} fill="#059669" />
-                    <rect x={x} y={aiY} width={barW} height={aiH} fill="#6b3074" rx="2" />
+                    <rect x={x} y={cntY} width={barW} height={cntH} fill="#2563eb" />
+                    <rect x={x} y={aiY} width={barW} height={aiH} fill="#60a5fa" rx="2" />
                     <text x={x + barW / 2} y={170 - totalH - 6} textAnchor="middle" className="text-[10px] font-mono font-bold fill-slate-800">
                       {fm.totalDays}d
                     </text>

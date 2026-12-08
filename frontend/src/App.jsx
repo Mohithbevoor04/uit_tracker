@@ -12,6 +12,7 @@ import ProjectDefinitionPage from './pages/ProjectDefinitionPage';
 import AddNewProjectPage from './pages/AddNewProjectPage';
 import ResourceUtilizationPage from './pages/ResourceUtilizationPage';
 import TimesheetPage from './pages/TimesheetPage';
+import XcomReportPage from './pages/XcomReportPage';
 
 function AppRoutes() {
   const { currentUser } = useProject();
@@ -41,6 +42,7 @@ function AppRoutes() {
             <Route path="/resource-utilization" element={<ResourceUtilizationPage />} />
             <Route path="/timesheet" element={<TimesheetPage initialTab="grid" basePath="/timesheet" />} />
             <Route path="/timesheet/analytics" element={<TimesheetPage initialTab="analytics" basePath="/timesheet" />} />
+            <Route path="/xcom-report" element={<XcomReportPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
